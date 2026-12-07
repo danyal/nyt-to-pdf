@@ -84,6 +84,8 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Smoke test real PDF rendering
         run: docker run --rm -i --network none --entrypoint python "ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA" - < tests/smoke_render.py
+      - name: Smoke test prepared edition delivery
+        run: docker run --rm -i --network none --entrypoint python "ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA" - < tests/smoke_publication.py
       - name: Publish verified image
         if: steps.tags.outputs.publish == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

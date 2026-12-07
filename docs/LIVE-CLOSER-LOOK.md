@@ -1,0 +1,53 @@
+# A Closer Look delivery
+
+The first production edition is **001**, dated **December 7, 2026**. Prototype
+numbers are separate. Later deployments and retries preserve the production
+sequence. Main headlines use sentence case, preserving names and acronyms.
+
+Use the existing renderer host and port with `/?mode=closer-look` in Visionect.
+Keep the URL without a date for daily use. For explicit preview, append
+`&date=2026-12-07`. The root `/` and `/?mode=nyt` retain the existing newspaper
+behavior and image offsets.
+
+The publication day starts at **05:00 America/Los_Angeles**, including daylight
+saving. Before that time the rolling URL retains the preceding publication day;
+an explicit dated preview can show a prepared future edition. The first launch
+returns HTTP 503 before its first publication boundary rather than showing a
+future edition early. `/status?mode=closer-look` reports current and next-date
+readiness without generating content.
+
+Delivery only reads validated local files. Each HTML response pins an immutable
+PNG URL so later publication cannot change the image between the HTML and PNG
+GETs. HTML/status use `no-store`; artifact URLs use immutable caching. Unknown or
+duplicate modes and invalid dates are rejected. Missing/corrupt current content
+falls back to the last valid past edition, retaining its real number and date.
+Without a valid past edition the feed returns 503. `/healthz` remains process-only.
+
+The display export is 1440 × 2560, opaque grayscale, with sixteen fixed gray
+levels and a 32px black border. The main HTTP image contains only delivery code;
+artwork, fonts, worker credentials and research archives are excluded from its
+Docker context. Preparation/rendering runs separately with the verified font
+shaping stack.
+
+Publish an already reviewed, assigned, rendered edition with:
+
+```sh
+python -m frame.publication --root /data/closer-look --record RECORD.json --manifest RENDER-MANIFEST.json --png BORDERED.png
+```
+
+The publisher checks the record/render identity, actual PNG profile, palette,
+border and header assignment. Production requires `trial: false`. The initial
+number must be 1, later numbers must be consecutive, and committed dates cannot
+be reassigned. Artifacts/records are written first and the dated manifest is
+committed last under a publication lock. Failed preparation does not replace
+the last good edition. The default storage is the existing persistent `/data`
+volume, under `closer-look/`; `CLOSER_LOOK_PATH` can override that directory.
+
+This release provides delivery and the reviewed first edition. **Unattended
+daily research/generation is not enabled yet.** A later worker must fill future
+dates through the same validated publisher. Until then, stale status is explicit;
+the app does not relabel old content as a fresh daily edition.
+
+Tests cover Pacific cutoff behavior, publication/retry numbering, future-date
+gating, failed/corrupt artifacts, stable read-only delivery and NYT regressions.
+Container smoke checks exercise actual Poppler and prepared-edition delivery.

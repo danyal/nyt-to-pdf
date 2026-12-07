@@ -17,6 +17,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY nyt_server.py ./
+COPY frame/__init__.py frame/publication.py ./frame/
 
 LABEL org.opencontainers.image.source="https://github.com/danyal/nyt-to-pdf" \
       org.opencontainers.image.description="NYT front-page PDF to PNG service for a Visionect display"

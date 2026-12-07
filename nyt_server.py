@@ -1,19 +1,23 @@
 """Serve the NYT front page at the dimensions expected by the Visionect display."""
 
 from datetime import date, timedelta
+import hashlib
+import json
 import logging
 import os
 from pathlib import Path
 import tempfile
 import time
 
-from bottle import Bottle, HTTPResponse, run, static_file
+from bottle import Bottle, HTTPResponse, request, run, static_file
 from pdf2image import convert_from_bytes
 import requests
+from frame import publication
 
 app = Bottle()
 LOGGER = logging.getLogger(__name__)
 IMAGE_PATH = Path(os.environ.get("IMAGE_PATH", str(Path(__file__).with_name("nyt_fp.png"))))
+CLOSER_LOOK_PATH = Path(os.environ.get("CLOSER_LOOK_PATH", str(IMAGE_PATH.parent / "closer-look")))
 
 
 def refresh_image(today=None):
@@ -59,8 +63,73 @@ def server_static(filename):
     return static_file(IMAGE_PATH.name, root=str(IMAGE_PATH.parent))
 
 
+@app.get('/image/closer-look/<filename>')
+def closer_look_image(filename):
+    try:
+        if not filename.endswith('.png'):
+            raise ValueError('Expected PNG')
+        path = publication.artifact_path(CLOSER_LOOK_PATH, filename[:-4])
+        data = path.read_bytes()
+        publication.validate_png_bytes(data)
+        if hashlib.sha256(data).hexdigest() != filename[:-4]:
+            raise ValueError('Artifact checksum changed')
+    except (OSError, ValueError, TypeError):
+        return HTTPResponse(status=404, body='Not found')
+    return HTTPResponse(body=data, headers={
+        'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable',
+        'ETag': '"' + filename[:-4] + '"',
+    })
+
+
+def requested_mode(default='nyt'):
+    modes = request.query.getall('mode')
+    if len(modes) > 1 or (modes and modes[0] not in ('nyt', 'closer-look')):
+        raise ValueError('Unknown or duplicate mode')
+    return modes[0] if modes else default
+
+
+@app.get('/status')
+def publication_status():
+    try:
+        if requested_mode('closer-look') != 'closer-look':
+            raise ValueError('Status is available for closer-look')
+    except ValueError as error:
+        return HTTPResponse(status=400, body=str(error))
+    return HTTPResponse(body=json.dumps(publication.status(CLOSER_LOOK_PATH)),
+                        headers={'Content-Type': 'application/json', 'Cache-Control': 'no-store'})
+
+
+def closer_look_page():
+    dates = request.query.getall('date')
+    try:
+        if len(dates) > 1:
+            raise ValueError('Duplicate date')
+        day = publication.parse_date(dates[0]) if dates else publication.publication_day()
+    except ValueError:
+        return HTTPResponse(status=400, body='Expected one YYYY-MM-DD date')
+    edition = publication.select_edition(CLOSER_LOOK_PATH, day=day, exact=bool(dates))
+    headers = {'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=UTF-8'}
+    if edition is None:
+        return HTTPResponse(status=503, body='A Closer Look edition is not ready yet.', headers=headers)
+    headers.update({'X-Edition': str(edition.number), 'X-Publication-Date': edition.day.isoformat(),
+                    'X-Edition-Stale': str(edition.day < day).lower()})
+    return HTTPResponse(body=(
+        '<!doctype html><html><head><meta name="viewport" content="width=1440, initial-scale=1">'
+        '<style>html,body{margin:0;padding:0;width:1440px;height:2560px;overflow:hidden;background:white}'
+        'img{display:block;width:1440px;height:2560px}</style></head><body>'
+        f'<img src="{edition.image_url}" width="1440" height="2560" alt="A Closer Look {edition.number:03d}">'
+        '</body></html>'
+    ), headers=headers)
+
+
 @app.get('/')
 def main():
+    try:
+        mode = requested_mode()
+    except ValueError as error:
+        return HTTPResponse(status=400, body=str(error))
+    if mode == 'closer-look':
+        return closer_look_page()
     try:
         refresh_image()
     except Exception:

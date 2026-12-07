@@ -1,0 +1,2 @@
+# Portable renderer only. No network/API client or NYT service dependencies.
+pillow==13.0.0

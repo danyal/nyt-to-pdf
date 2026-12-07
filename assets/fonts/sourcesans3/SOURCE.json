@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/google/fonts",
+  "directory": "ofl/sourcesans3",
+  "files": [
+    {
+      "filename": "OFL.txt",
+      "git_blob_sha": "50ee76cf00fbfe42fb7c74a9b95c9508dec5bb8f",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/OFL.txt"
+    },
+    {
+      "filename": "SourceSans3[wght].ttf",
+      "git_blob_sha": "d259aa494fe7117141a2752a998a52c172bbd42b",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/SourceSans3%5Bwght%5D.ttf"
+    }
+  ]
+}

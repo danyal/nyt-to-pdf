@@ -1,0 +1,72 @@
+{
+  "id": "radiolaria",
+  "series": "A CLOSER LOOK",
+  "edition": 2,
+  "publication_date": "2026-12-07",
+  "headline_lines": ["Built by", "one cell."],
+  "object_name": "RADIOLARIA",
+  "object_detail": "Microscopic marine plankton · Illustration, 1887",
+  "body": "Radiolarians are single-celled ocean drifters. Many build intricate skeletons from silica, forming delicate cages, lattices and spines. These structures can look engineered, yet each belongs to an organism made of just one cell.",
+  "second_paragraph": "Some skeletons survive long after their builders die, becoming fossils in seafloor sediments. Scientists use the species preserved in those layers to estimate their age and reconstruct conditions in ancient oceans.",
+  "image": {
+    "path": "assets/radiolaria-cromyatractus.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cromyatractus_tetracelyphus.jpg",
+    "object_page": "https://commons.wikimedia.org/wiki/File:Radiolaria_(Challenger)_Plate_015.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Cromyatractus_tetracelyphus.jpg",
+    "license": "CC0-1.0",
+    "license_page": "https://commons.wikimedia.org/wiki/File:Cromyatractus_tetracelyphus.jpg#Licensing",
+    "credit": "Ernst Haeckel; engraving by Adolf Giltsch, 1887. Extract via Wikimedia Commons",
+    "depiction": "Historical scientific illustration; not a microscope photograph or an AI-generated specimen",
+    "historical_caption": "Cromyatractus tetracelyphus, Challenger Plate 15, figure 1; inset a shows the two inner medullary shells",
+    "identity_note": "The historical plate label is retained for provenance, not asserted as a modern taxonomic determination.",
+    "original_size_px": [1250, 1450],
+    "sha256": "903f2cd3f5add298b21885ad2207fd98521406942dba386d8f105c9c861d7679"
+  },
+  "factual_sources": [
+    {
+      "title": "Glassy Radiolarian Beauty — Smithsonian Ocean",
+      "url": "https://ocean.si.edu/ocean-life/plankton/glassy-radiolarian-beauty",
+      "claim_notes": [
+        "Radiolarians drift as marine zooplankton and are single-celled organisms.",
+        "The radiolarian shells described in this source are made of silica and exhibit intricate geometry.",
+        "Copy says many have silica skeletons rather than applying that material to every radiolarian group."
+      ]
+    },
+    {
+      "title": "Radiolaria: biology and applications — UCL Micropalaeontology",
+      "url": "https://www.ucl.ac.uk/GeolSci/micropal/radiolaria.html",
+      "claim_notes": [
+        "Some siliceous skeletons survive burial and are used in biostratigraphy and palaeoenvironmental study.",
+        "The dated classification scheme on this page is not used for the edition's taxonomy."
+      ]
+    },
+    {
+      "title": "Site 1125 biostratigraphy — Ocean Drilling Program, Leg 181",
+      "url": "https://www.iodp.tamu.edu/publications/181_IR/chap_09/c9_html4.htm",
+      "claim_notes": [
+        "Radiolarian assemblages provide age constraints on sediment samples."
+      ]
+    },
+    {
+      "title": "Site 1085 biostratigraphy — Ocean Drilling Program, Leg 175",
+      "url": "https://www-odp.tamu.edu/publications/175_IR/chap_13/c13_7.htm",
+      "claim_notes": [
+        "Radiolarian assemblages containing C. davisiana are interpreted as evidence of upwelling, illustrating reconstruction of past ocean conditions."
+      ]
+    },
+    {
+      "title": "Cromyatractus tetracelyphus — image identity and asset license",
+      "url": "https://commons.wikimedia.org/wiki/File:Cromyatractus_tetracelyphus.jpg",
+      "claim_notes": [
+        "Exact 1250 by 1450 pixel extract is explicitly designated CC0.",
+        "The illustration is attributed to Ernst Haeckel and engraver Adolf Giltsch, dated 1887.",
+        "This is an archival drawing, not the generated image in the initial handoff."
+      ]
+    }
+  ],
+  "verification_date": "2026-12-06",
+  "review_status": "local-template-prototype",
+  "footer_story": "Sources: Smithsonian Ocean; UCL; Ocean Drilling Program",
+  "footer_image": "Illustration: Haeckel / Giltsch, 1887; Wikimedia Commons extract, CC0",
+  "print_credits": false
+}

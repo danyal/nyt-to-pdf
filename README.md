@@ -55,6 +55,94 @@ Unit tests exercise missing-edition fallback, HTTP errors, cached-image survival
 display offsets, static-image restrictions, and health behavior. The container
 smoke test also exercises real Poppler with a generated PDF, without NYT access.
 
+## A Closer Look — local template prototype
+
+The first edition is a native portrait study for the daily curiosity series.
+It uses a public-domain Met photograph, separately typeset copy, licensed bundled
+fonts, a numbered header and the edition date at the upper right.
+
+```sh
+.venv/bin/python -m frame.render
+.venv/bin/python -m http.server 8761 --bind 127.0.0.1 --directory .local/closer-look/001
+```
+
+Open `http://127.0.0.1:8761/` to compare the 16-level panel export with its grayscale
+master, compare original/cleaned image backgrounds, show/hide the simulated frame,
+or switch to actual pixels. The generated PNGs and preview are under
+`.local/closer-look/001/`; edit `content/closer-look/001-glass-armonica.json` for
+copy and `frame/render.py` for layout, then rerender. Source/asset provenance is
+recorded with the edition. Font licenses are included under `assets/fonts/`.
+
+All page exports are 1440 × 2560, opaque grayscale. The original photograph is
+retained; the prepared transparent asset uses AI background extraction and is
+composited onto flat white. The numbered header and two paragraphs are typeset by
+the renderer. Sources/credits remain in the record and browser preview rather
+than in a printed footer. The frame surround simulates the hardware. The two
+download links offer the native panel PNG either without a border (`.png`) or
+with a 32px black border inside the canvas (`-framed.png`), preserving every
+interior pixel and the original dimensions. The
+panel export uses 16 fixed gray values; its 94 ppi metadata does not control the
+hardware's pixel density. Physical-frame readability and tonal treatment still
+need review. This prototype does not change the NYT service or container, and
+daily preparation/URL dispatch remain implementation work in the plan.
+
+The second study, **Built by one cell**, applies the same layout to a historical
+radiolarian engraving and two sourced paragraphs:
+
+```sh
+.venv/bin/python -m frame.render --record content/closer-look/002-radiolaria.json --output-dir .local/closer-look/002
+.venv/bin/python -m http.server 8762 --bind 127.0.0.1 --directory .local/closer-look/002
+```
+
+Open `http://127.0.0.1:8762/` for edition 002. Its source already has a clean white
+background and is used without AI editing. Number/date identify a proposed edition;
+creating a template preview does not publish or schedule it on the frame.
+
+An additional [illustration trial](content/closer-look/ILLUSTRATION-TRIAL.md)
+compares both current editions with reference-based redraws tailored to the
+panel. Run `.venv/bin/python -m frame.compare_illustrations` to rebuild its
+side-by-side preview and eight-PNG device-test ZIP. The current device-tested
+editions remain intact; regenerated variants retain their interpretive-drawing
+provenance in the record and preview metadata.
+
+The [hosted generation trial](docs/automation-trial/README.md) packages the brief,
+approved renderer/fonts and radiolaria example for a fresh ChatGPT Work run.
+Run `.venv/bin/python -m frame.export_automation_trial` to build and verify its
+selectively included input ZIP. The trial returns downloadable edition files;
+daily operation and live publication require further implementation.
+The [trial results](docs/automation-trial/RESULTS.md) record successful hosted
+generation, native-file checks, an automatic clock/attachment test, a scheduled
+private Drive upload and direct Unraid retrieval/validation. A separate Codex CLI
+worker also signed into ChatGPT on Unraid and generated a real reference-based
+image in a noninteractive test, without an API key. A separate renderer matched
+the Mac's framed and unframed PNG pixels after adding a missing font-shaping
+dependency. A subsequent fresh
+[articulated-dragon edition 005](content/closer-look/005-artic-1888-146-articulated-dragon.json)
+ran research, source-image acquisition, native artwork generation and bordered
+PNG rendering from Unraid. It uses the selected 32px border and a factual
+subtitle without an illustration-method label. This was a supervised staged run,
+including copy repair and independent source/artwork review; it does not establish
+unattended daily operation or artwork approval on the panel. See
+[runtime options](docs/automation-trial/UNRAID-OPTIONS.md) for the durable launcher,
+runtime pinning, state, retries, review, deadline and publication work that remains.
+
+## A Closer Look live feed
+
+Use the existing renderer host/port with `/?mode=closer-look`. For a dated preview,
+append `&date=2026-12-07`. The first production edition is **001**, assigned to
+December 7, 2026; prototype numbers are separate. Publication changes at **05:00
+America/Los_Angeles**, including daylight saving. Main headlines use sentence case.
+
+`/status?mode=closer-look` reports current/next readiness and stale content. Reads
+serve prepared immutable bordered PNGs; they never run research or generation.
+Before the first publication boundary the rolling feed returns 503, while the
+dated preview is available. Later failures retain the last good edition's real
+number/date. Existing `/`, `/?mode=nyt` and `/image/nyt_fp.png` keep working.
+
+See [delivery and publishing](docs/LIVE-CLOSER-LOOK.md). Daily unattended generation
+is a separate follow-up; this release supplies the feed and the reviewed first
+edition. The HTTP image contains no generated artwork, fonts or worker credentials.
+
 ## Publishing and updating
 
 Repository: https://github.com/danyal/nyt-to-pdf

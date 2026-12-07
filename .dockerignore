@@ -2,3 +2,7 @@
 !Dockerfile
 !requirements.txt
 !nyt_server.py
+!frame/
+frame/*
+!frame/__init__.py
+!frame/publication.py

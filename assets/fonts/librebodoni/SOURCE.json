@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/google/fonts",
+  "directory": "ofl/librebodoni",
+  "files": [
+    {
+      "filename": "LibreBodoni[wght].ttf",
+      "git_blob_sha": "3ce9fb31d40ed928ed8f841f253ffb99332eea17",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/librebodoni/LibreBodoni%5Bwght%5D.ttf"
+    },
+    {
+      "filename": "OFL.txt",
+      "git_blob_sha": "f5c5ae5d0581594495d425b5c3dae43b48e1ca17",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/librebodoni/OFL.txt"
+    }
+  ]
+}

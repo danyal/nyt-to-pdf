@@ -1,0 +1,79 @@
+{
+  "id": "glass-armonica",
+  "series": "A CLOSER LOOK",
+  "edition": 1,
+  "publication_date": "2026-12-06",
+  "headline_lines": [
+    "Music made",
+    "of glass."
+  ],
+  "object_name": "THE GLASS ARMONICA",
+  "object_detail": "An 18th-century example · Possibly German",
+  "body": "In 1761, Benjamin Franklin turned the singing-glass trick into an instrument. A foot pedal spun nested glass bowls. Touching their rims with wet fingers produced notes, making it possible to play chords as well as melodies.",
+  "image": {
+    "path": "assets/glass-harmonica-met.jpg",
+    "source_page": "https://www.metmuseum.org/art/collection/search/501781",
+    "object_page": "https://www.metmuseum.org/art/collection/search/501781",
+    "download_url": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/501781/1018631/main-image",
+    "license": "CC0-1.0",
+    "credit": "The Metropolitan Museum of Art",
+    "accession": "89.4.1211",
+    "depiction": "authentic museum photograph",
+    "sha256": "2c0bd071f928c60b654bdccca1ff5b27c0283071a9df7a858d379889b9d6ea62",
+    "license_page": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
+    "original_size_px": [
+      1200,
+      952
+    ],
+    "prepared": {
+      "path": "assets/glass-armonica-eink-illustration-v1.png",
+      "sha256": "dd3311abbdcce3f2a237df68a7b2b64e78ba9ab138c2856ad9af3870b16424bb",
+      "source_sha256": "2c0bd071f928c60b654bdccca1ff5b27c0283071a9df7a858d379889b9d6ea62",
+      "method": "AI interpretive redraw for 16-level e-ink; simplified contours and tonal groups",
+      "tool_mode": "built-in image_gen",
+      "prompt_file": "assets/glass-armonica-eink-illustration-v1.prompt.txt",
+      "preview_label": "Regenerated illustration",
+      "reference_label": "Reference image",
+      "depiction": "Interpretive illustration based on a sourced reference; not an exact object or specimen record",
+      "review_status": "Core structure compared against reference; physical-device comparison pending"
+    }
+  },
+  "factual_sources": [
+    {
+      "title": "Benjamin Franklin's Glass Armonica — The Franklin Institute",
+      "url": "https://fi.edu/en/science-and-education/collection/benjamin-franklins-glass-armonica",
+      "claim_notes": [
+        "Franklin completed his glass armonica in 1761.",
+        "Graduated glass bowls were nested along an iron rod turned by a foot pedal.",
+        "Moistened fingers touching the edges of the spinning bowls produced the sound.",
+        "The instrument developed musical-glass playing into an arrangement capable of chords and melodies."
+      ]
+    },
+    {
+      "title": "Glass Harmonica, 89.4.1211 — The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/501781",
+      "claim_notes": [
+        "The pictured object is catalogued as an 18th-century glass harmonica, possibly German.",
+        "The image depicts this museum example; the edition does not identify it as Franklin's original 1761 instrument.",
+        "The museum marks the image Public Domain, and the exact Commons asset is designated CC0."
+      ]
+    },
+    {
+      "title": "Mozart autograph score, Zweig MS 61 — British Library",
+      "url": "https://searcharchives.bl.uk/catalog/040-001945810",
+      "claim_notes": [
+        "The autograph full score is Adagio and Rondo for armonica, flute, oboe, viola and cello, K617.",
+        "Mozart entered the work in his own catalogue on 23 May 1791.",
+        "The British Library holds the autograph score as Zweig MS 61."
+      ]
+    }
+  ],
+  "verification_date": "2026-12-06",
+  "review_status": "interpretive illustration; device comparison pending",
+  "footer_story": "Sources: The Franklin Institute; British Library",
+  "footer_image": "AI interpretive illustration after The Metropolitan Museum of Art",
+  "second_paragraph": "Mozart wrote an Adagio and Rondo for the instrument in 1791, pairing its glass tones with flute, oboe, viola and cello. His handwritten score survives in the British Library.",
+  "print_credits": false,
+  "artwork_variant": "regenerated-illustration-v1",
+  "comparison_baseline_record": "001-glass-armonica.json"
+}

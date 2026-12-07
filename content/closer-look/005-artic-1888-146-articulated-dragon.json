@@ -1,0 +1,130 @@
+{
+  "id": "artic-1888-146-articulated-dragon",
+  "series": "A CLOSER LOOK",
+  "edition": 5,
+  "publication_date": "2026-12-07",
+  "headline_lines": [
+    "Built to",
+    "bend."
+  ],
+  "object_name": "ARTICULATED DRAGON",
+  "object_detail": "Wrought iron · Myōchin School · Japan, c. 1880",
+  "body": "Iron scales overlap along the dragon’s serpentine body. The body bends at its joints, and the taloned legs and long tail can move at theirs.",
+  "second_paragraph": "This dragon belongs to a Japanese tradition of articulated metal figures called jizai okimono. Myōchin armorers made them in the Edo period, using joints to mimic animal movement. The craft continued into the Meiji era, when this dragon was made.",
+  "image": {
+    "source_page": "https://commons.wikimedia.org/wiki/File:Articulated_Dragon,_c._1880,_Myochin_School,_Japan,_wrought_iron_-_Art_Institute_of_Chicago_-_DSC00245.JPG",
+    "object_page": "https://api.artic.edu/api/v1/artworks/129",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Articulated_Dragon%2C_c._1880%2C_Myochin_School%2C_Japan%2C_wrought_iron_-_Art_Institute_of_Chicago_-_DSC00245.JPG",
+    "license": "CC0-1.0",
+    "license_page": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "Photograph by Daderot, cropped and edited by Worldantiques, via Wikimedia Commons, CC0 1.0. Object at the Art Institute of Chicago, Gift of Martin A. Ryerson and C. L. Hutchinson, 1888.146.",
+    "depiction": "A right-facing display view of the iron dragon, with a sinuous scaled body, long tail, horned head and taloned legs. Use the current Commons JPEG, which the file history records as a crop and edit of Daderot’s photograph.",
+    "identity_note": "Daderot’s caption identifies the photographed exhibit by title, school, approximate date, material and museum. The Art Institute’s separate catalogue record confirms those details for accession 1888.146. The Commons caption supplies no accession number, so the match rests on those shared identifiers.",
+    "path": "assets/005-artic-1888-146-articulated-dragon-reference.jpg",
+    "sha256": "2074cc657de99f19a8fc93607f90a73a5faa4637b2a0b1ac6209cfe460535839",
+    "original_size_px": [
+      4117,
+      2193
+    ],
+    "rights_evidence": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Articulated_Dragon,_c._1880,_Myochin_School,_Japan,_wrought_iron_-_Art_Institute_of_Chicago_-_DSC00245.JPG",
+        "support": "The file’s Licensing section explicitly applies CC0 1.0 Universal to this photograph. The same page links the original image/jpeg at the specified upload.wikimedia.org URL and names the photographer and later crop editor.",
+        "scope": "Exact selected photograph and current JPEG revision."
+      },
+      {
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "support": "Creative Commons identifies the dedication linked from the Commons file page as CC0 1.0 Universal.",
+        "scope": "Terms of the dedication applied by the file page."
+      }
+    ],
+    "prepared": {
+      "path": "assets/005-artic-1888-146-articulated-dragon-illustration.png",
+      "sha256": "a75dafaec6dbccf0a98101dac5c494b890299b722f47437a3f4b8ec28a9404b0",
+      "source_sha256": "2074cc657de99f19a8fc93607f90a73a5faa4637b2a0b1ac6209cfe460535839",
+      "method": "Reference-guided native image generation with the approved drawing-style example",
+      "tool_mode": "built-in image_gen via Codex CLI 0.174.0 on Unraid using ChatGPT login",
+      "prompt_file": "assets/005-artic-1888-146-articulated-dragon-illustration.prompt.txt",
+      "preview_label": "Drawing",
+      "reference_label": "Source image",
+      "depiction": "AI-assisted interpretive illustration based on a sourced reference; not an exact object record",
+      "style_reference_sha256": "06529facbd701d1734acd0fe361eef57623a877852c004b77f86a12813bb5f2e",
+      "review_status": "Source comparison passed for trial delivery; stylized small details and polished shading recorded; user/panel review pending",
+      "depiction_limits": [
+        "Scale shapes, joint outlines and claw/foot contours are simplified or regularized; individual fittings and precise small-part topology should not be treated as documentary evidence.",
+        "The eye/head and shoulder/hip forms are stylized and cleaner than the dark reference photograph permits verifying in detail.",
+        "Silvery highlights and fine engraved shading give a somewhat polished metallic treatment. Whether this meets the desired matte hand-drawn aesthetic remains for user review.",
+        "Dense fine hatching and small highlight groups may behave differently on the physical 16-gray panel."
+      ]
+    }
+  },
+  "factual_sources": [
+    {
+      "title": "Articulated Dragon, Art Institute of Chicago collection record",
+      "url": "https://api.artic.edu/api/v1/artworks/129",
+      "claim_notes": [
+        "Catalogues accession 1888.146 as a wrought-iron dragon from Japan, c. 1880, by the Myochin School.",
+        "The museum’s image description identifies a serpentine body, taloned legs and a long tail with movable joints."
+      ]
+    },
+    {
+      "title": "Meiji craft works, Japan Search",
+      "url": "https://jpsearch.go.jp/en/gallery/ndl-9lo8JQE7BGv",
+      "claim_notes": [
+        "Describes jizai okimono as articulated metal figures and names Myōchin armorers among the craftsmen who made them in the Edo period.",
+        "Documents the craft’s continuation in the Meiji period and its depiction of animals and dragons."
+      ]
+    },
+    {
+      "title": "Jizai Okimono — Articulated Iron Figures of Animals, Tokyo National Museum",
+      "url": "https://www.tnm.jp/modules/r_exhibition/index.php?controller=item&id=2253&lang=en",
+      "claim_notes": [
+        "Explains that the figures use flexible joints to reproduce animal movement. The exhibition includes a different Myōchin dragon dated 1713."
+      ]
+    },
+    {
+      "title": "DSC00245.JPG, Daderot photograph on Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Articulated_Dragon,_c._1880,_Myochin_School,_Japan,_wrought_iron_-_Art_Institute_of_Chicago_-_DSC00245.JPG",
+      "claim_notes": [
+        "Supplies the selected view and its caption, which identifies the exhibit by title, school, date, material and museum."
+      ]
+    }
+  ],
+  "claim_checks": [
+    {
+      "claim": "The dragon is a Japanese wrought-iron figure catalogued under the Myōchin School, c. 1880.",
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/129"
+      ],
+      "support": "The museum record supplies the title, medium, place, school and approximate date for accession 1888.146.",
+      "limits": "Keep the date approximate and the attribution at school level."
+    },
+    {
+      "claim": "Iron scales overlap along the dragon’s serpentine body. The body bends at its joints, and the taloned legs and long tail can move at theirs.",
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/129",
+        "https://commons.wikimedia.org/wiki/File:Articulated_Dragon,_c._1880,_Myochin_School,_Japan,_wrought_iron_-_Art_Institute_of_Chicago_-_DSC00245.JPG"
+      ],
+      "support": "The photograph shows overlapping scales; AIC catalogue alt text identifies the body, taloned legs and long tail as made of movable joints.",
+      "limits": "No claim about individual scale movement, hidden mechanisms, or the scope of hand posing is made."
+    },
+    {
+      "claim": "Myōchin armorers made jizai okimono in the Edo period, and this object represents the craft in the Meiji era.",
+      "source_urls": [
+        "https://jpsearch.go.jp/en/gallery/ndl-9lo8JQE7BGv",
+        "https://www.tnm.jp/modules/r_exhibition/index.php?controller=item&id=2253&lang=en",
+        "https://api.artic.edu/api/v1/artworks/129"
+      ],
+      "support": "Japan Search documents the school’s armorer connection and the craft across both periods. Tokyo National Museum explains the flexible joints, and the Chicago catalogue dates this dragon to c. 1880.",
+      "limits": "The sources leave the craft’s precise origin and this figure’s original buyer and purpose open."
+    }
+  ],
+  "verification_date": "2026-12-06",
+  "review_status": "Independent source and trial depiction reviews passed; user aesthetic and physical-panel review pending",
+  "footer_story": "Story sources: Articulated Dragon, Art Institute of Chicago collection record; Meiji craft works, Japan Search; Jizai Okimono — Articulated Iron Figures of Animals, Tokyo National Museum; DSC00245.JPG, Daderot photograph on Wikimedia Commons",
+  "footer_image": "AI interpretive illustration after Photograph by Daderot, cropped and edited by Worldantiques, via Wikimedia Commons, CC0 1.0. Object at the Art Institute of Chicago, Gift of Martin A. Ryerson and C. L. Hutchinson, 1888.146.; exact CC0 reference retained",
+  "print_credits": false,
+  "trial": true,
+  "novelty_check": "A CLOSER LOOK 005 · Publication date 2026-12-07 (America/Los_Angeles). This Japanese decorative sculpture introduces a story about posing a metal figure through articulated joints. Its long scaled body and taloned limbs give it a distinct silhouette and structure from the musical glass, microscopic lattices, astronomical instruments and coiled shells in the prior trials. The public original JPEG URL and its CC0 dedication were verified on the file page. The browsing tool did not return the original JPEG bytes, so delivery from the Unraid host remains for the acquisition stage.",
+  "copy_revision": "Server worker shortened initial overflowing draft; independent source review narrowed movement claims"
+}
