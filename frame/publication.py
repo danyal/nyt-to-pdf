@@ -64,16 +64,19 @@ class Edition:
         return f"/image/closer-look/{self.digest}.png"
 
 
-def load_edition(root, day):
+def load_edition(root, day=None, *, test=False):
     root = Path(root).resolve()
-    manifest = root / "editions" / (day.isoformat() + ".json")
+    manifest = root / "test-edition.json" if test else root / "editions" / (day.isoformat() + ".json")
     if manifest.is_symlink() or not manifest.resolve().is_relative_to(root):
         raise ValueError("Manifest leaves publication storage")
     data = json.loads(manifest.read_text())
+    if test:
+        day = parse_date(data["publication_date"])
     if data.get("schema_version") != 1 or data.get("publication_date") != day.isoformat():
         raise ValueError("Invalid publication manifest")
     number = data.get("edition")
-    if type(number) is not int or number < 1 or data.get("border_px") != 32:
+    if (type(number) is not int or (number != 0 if test else number < 1)
+            or data.get("border_px") != 32 or bool(data.get("test")) != test):
         raise ValueError("Invalid edition metadata")
     path = artifact_path(root, data["png_sha256"])
     pixels = path.read_bytes()
@@ -101,7 +104,18 @@ def select_edition(root, *, day=None, exact=False):
             return load_edition(root, candidate)
         except (OSError, ValueError, KeyError, TypeError, struct.error):
             LOGGER.warning("Prepared A Closer Look edition is unavailable: %s", candidate)
+    if not exact:
+        edition = test_edition(root)
+        if edition and edition.day <= day:
+            return edition
     return None
+
+
+def test_edition(root):
+    try:
+        return load_edition(root, test=True)
+    except (OSError, ValueError, KeyError, TypeError, struct.error):
+        return None
 
 
 def status(root):
@@ -116,6 +130,7 @@ def status(root):
     return {"mode": "closer-look", "publication_day": day.isoformat(),
             "ready": edition is not None,
             "edition": edition.number if edition else None,
+            "test_edition": edition.number == 0 if edition else False,
             "publication_date": edition.day.isoformat() if edition else None,
             "stale": edition.day < day if edition else None,
             "next_prepared_date": upcoming.day.isoformat() if upcoming else None,
@@ -147,7 +162,7 @@ def _immutable_write(path, data):
             temporary.unlink(missing_ok=True)
 
 
-def publish(root, record_path, render_manifest_path, png_path):
+def publish(root, record_path, render_manifest_path, png_path, *, test=False):
     """Commit one validated dated edition; the first production edition must be 001."""
     from PIL import Image
 
@@ -157,7 +172,8 @@ def publish(root, record_path, render_manifest_path, png_path):
     rendered = json.loads(render_manifest_path.read_text())
     number, day = record["edition"], parse_date(record["publication_date"])
     headline = " ".join(record["headline_lines"])
-    if type(number) is not int or number < 1 or record.get("trial") is not False or headline.isupper():
+    valid_assignment = type(number) is int and ((number == 0 and record.get("trial") is True) if test else (number >= 1 and record.get("trial") is False))
+    if type(number) is not int or not valid_assignment or headline.isupper():
         raise ValueError("Production requires an assigned edition and a sentence-case headline")
     if rendered["record_sha256"] != hashlib.sha256(record_bytes).hexdigest():
         raise ValueError("Record differs from the rendered edition")
@@ -182,23 +198,25 @@ def publish(root, record_path, render_manifest_path, png_path):
     manifest = {"schema_version": 1, "edition": number, "publication_date": day.isoformat(),
                 "png_sha256": digest, "record_sha256": rendered["record_sha256"],
                 "size_px": [1440, 2560], "mode": "L", "border_px": 32}
+    if test:
+        manifest["test"] = True
     encoded = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
     with (root / ".publish.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        destination = root / "editions" / (day.isoformat() + ".json")
+        destination = root / "test-edition.json" if test else root / "editions" / (day.isoformat() + ".json")
         if destination.exists():
             if destination.read_bytes() != encoded:
                 raise ValueError("Publication date is already assigned")
-            return load_edition(root, day)
-        existing = [load_edition(root, d) for d in prepared_days(root)]
-        if number != max((entry.number for entry in existing), default=0) + 1:
+            return load_edition(root, day, test=test)
+        existing = [] if test else [load_edition(root, d) for d in prepared_days(root)]
+        if not test and number != max((entry.number for entry in existing), default=0) + 1:
             raise ValueError("Production numbering must continue from 001 without gaps")
         if existing and day <= max(entry.day for entry in existing):
             raise ValueError("New publication dates must follow existing assignments")
         _immutable_write(artifact_path(root, digest), pixels)
         _immutable_write(root / "records" / (rendered["record_sha256"] + ".json"), record_bytes)
         _immutable_write(destination, encoded)  # commit last: readers never see an incomplete edition
-    return load_edition(root, day)
+    return load_edition(root, day, test=test)
 
 
 def main():
@@ -208,8 +226,9 @@ def main():
     parser.add_argument("--record", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--png", type=Path, required=True)
+    parser.add_argument("--test", action="store_true", help="Publish isolated reusable edition 000")
     args = parser.parse_args()
-    edition = publish(args.root, args.record, args.manifest, args.png)
+    edition = publish(args.root, args.record, args.manifest, args.png, test=args.test)
     print(json.dumps({"edition": edition.number, "publication_date": edition.day.isoformat(), "image_url": edition.image_url}))
 
 

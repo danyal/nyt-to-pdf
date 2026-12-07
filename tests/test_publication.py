@@ -41,7 +41,7 @@ class PublicationTests(unittest.TestCase):
     def fixture(self, number=1, day='2026-12-07'):
         folder = self.directory / f'input-{number}-{day}'
         folder.mkdir(exist_ok=True)
-        record = {'edition': number, 'publication_date': day, 'trial': False,
+        record = {'edition': number, 'publication_date': day, 'trial': number == 0,
                   'headline_lines': ['Built to', 'bend.']}
         record_path = folder / 'record.json'
         record_path.write_text(json.dumps(record))
@@ -72,6 +72,33 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'already assigned'):
             self.publish(2, '2026-12-07')
         self.assertEqual(publication.load_edition(self.root, first.day), first)
+
+    def test_reusable_zero_is_isolated_and_gives_way_to_production_at_cutoff(self):
+        inputs = self.fixture(0, '2026-12-06')
+        with self.assertRaises(ValueError):
+            publication.publish(self.root, *inputs)
+        zero = publication.publish(self.root, *inputs, test=True)
+        self.assertEqual(publication.publish(self.root, *inputs, test=True), zero)
+        self.assertEqual(publication.prepared_days(self.root), [])
+        first = self.publish()
+        self.assertEqual(publication.prepared_days(self.root), [first.day])
+        with patch.object(server, 'CLOSER_LOOK_PATH', self.root):
+            for instant, number in (('2026-12-07T12:59:59+00:00', 0), ('2026-12-07T13:00:00+00:00', 1)):
+                day = publication.publication_day(datetime.fromisoformat(instant))
+                with patch.object(publication, 'publication_day', return_value=day):
+                    response = request('/?mode=closer-look')
+                    self.assertEqual(response['headers']['X-Edition'], str(number))
+                    self.assertEqual(json.loads(request('/status')['body'])['test_edition'], number == 0)
+            response = request('/preview?edition=000')
+            self.assertEqual(response['status'], '200 OK')
+            self.assertIn(zero.image_url.encode(), response['body'])
+            self.assertIn(b'&amp;edition=000', response['body'])
+            self.assertEqual(request('/?mode=closer-look&edition=000')['headers']['X-Edition'], '0')
+            for query in ('edition=001', 'edition=000&edition=000', 'edition=000&date=2026-12-06'):
+                self.assertTrue(request('/preview?' + query)['status'].startswith('400'))
+            zero.path.write_bytes(b'broken')
+            self.assertTrue(request('/preview?edition=000')['status'].startswith('503'))
+        self.assertEqual(publication.select_edition(self.root, day=date(2026, 12, 7)), first)
 
     def test_five_am_cutoff_uses_pacific_local_time_in_both_seasons(self):
         for instant, expected in (

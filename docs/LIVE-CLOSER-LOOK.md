@@ -58,9 +58,9 @@ and recent logs contain no tracebacks. Physical-frame placement remains untested
 
 The publication day starts at **05:00 America/Los_Angeles**, including daylight
 saving. Before that time the rolling URL retains the preceding publication day;
-an explicit dated preview can show a prepared future edition. The first launch
-returns HTTP 503 before its first publication boundary rather than showing a
-future edition early. `/status?mode=closer-look` reports current and next-date
+an explicit dated preview can show a prepared future edition. If no past production edition exists, the feed can show the separately published
+test edition 000. Without a valid test edition it returns HTTP 503. A future
+production edition is never shown early. `/status?mode=closer-look` reports current and next-date
 readiness without generating content.
 
 Delivery only reads validated local files. Each HTML response pins an immutable
@@ -98,3 +98,21 @@ the app does not relabel old content as a fresh daily edition.
 Tests cover Pacific cutoff behavior, publication/retry numbering, future-date
 gating, failed/corrupt artifacts, stable read-only delivery and NYT regressions.
 Container smoke checks exercise actual Poppler and prepared-edition delivery.
+
+
+Reusable edition **000** is dated December 6, 2026 and uses the improved
+radiolaria artwork. It is stored in `test-edition.json`, outside dated production
+assignments. The rolling feed uses it only when no eligible production edition
+exists; edition 001 takes over at its normal 05:00 Pacific boundary. A valid past
+production edition always takes precedence, including during later outages.
+Use `/?mode=closer-look&edition=000` for repeatable device tests, or
+`/preview?edition=000` for a fitted browser view. Combining `edition` and `date`
+is rejected. Test responses carry `X-Edition-Test: true`; status also identifies
+test content. Publishing 000 requires `trial: true`, edition zero, and the same
+PNG, border, palette and record/render validation as production:
+
+```sh
+python -m frame.publication --test --root /data/closer-look --record RECORD.json --manifest RENDER-MANIFEST.json --png BORDERED.png
+```
+
+The test assignment is immutable and does not advance the production counter.

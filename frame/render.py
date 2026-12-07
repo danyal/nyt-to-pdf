@@ -83,8 +83,9 @@ def load_record(path):
     if " ".join(record["headline_lines"]).isupper():
         raise ValueError("Main headlines must use sentence case, not all caps")
     date.fromisoformat(record["publication_date"])
-    if not isinstance(record["edition"], int) or isinstance(record["edition"], bool) or record["edition"] < 1:
-        raise ValueError("Edition must be a positive integer")
+    if (type(record["edition"]) is not int or record["edition"] < 0
+            or (record["edition"] == 0 and record.get("trial") is not True)):
+        raise ValueError("Edition must be positive, or zero for a test edition")
     if not record.get("factual_sources") or not record.get("footer_story") or not record.get("footer_image"):
         raise ValueError("Factual sources and separate story/image credits are required")
     if record["image"]["license"] != "CC0-1.0":

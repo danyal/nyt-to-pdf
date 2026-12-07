@@ -175,18 +175,24 @@ def browser_preview():
 
 def closer_look_page(preview=False):
     dates = request.query.getall('date')
+    editions = request.query.getall('edition')
     try:
+        if editions and (editions != ['000'] or dates):
+            raise ValueError('Expected edition=000 without a date')
         if len(dates) > 1:
             raise ValueError('Duplicate date')
         day = publication.parse_date(dates[0]) if dates else publication.publication_day()
     except ValueError:
         return HTTPResponse(status=400, body='Expected one YYYY-MM-DD date')
-    edition = publication.select_edition(CLOSER_LOOK_PATH, day=day, exact=bool(dates))
+    edition = (publication.test_edition(CLOSER_LOOK_PATH) if editions else
+               publication.select_edition(CLOSER_LOOK_PATH, day=day, exact=bool(dates)))
     headers = {'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=UTF-8'}
     if edition is None:
         return HTTPResponse(status=503, body='A Closer Look edition is not ready yet.', headers=headers)
     headers.update({'X-Edition': str(edition.number), 'X-Publication-Date': edition.day.isoformat(),
+                    'X-Edition-Test': str(edition.number == 0).lower(),
                     'X-Edition-Stale': str(edition.day < day).lower()})
+    selector = 'edition=000' if edition.number == 0 else f'date={edition.day.isoformat()}'
     if preview:
         return HTTPResponse(body=(
             '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -199,7 +205,7 @@ def closer_look_page(preview=False):
             'max-height:calc(100dvh - 120px);object-fit:contain;background:white}'
             '</style></head><body><header>'
             f'<strong>A Closer Look {edition.number:03d} · Preview</strong>'
-            f'<a href="/?mode=closer-look&amp;date={edition.day.isoformat()}">Native size</a>'
+            f'<a href="/?mode=closer-look&amp;{selector}">Native size</a>'
             f'<a href="{edition.image_url}" download="a-closer-look-{edition.number:03d}.png">Download PNG</a>'
             '</header><main>'
             f'<img src="{edition.image_url}" width="1440" height="2560" alt="A Closer Look {edition.number:03d}">'
