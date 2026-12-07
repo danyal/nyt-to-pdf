@@ -47,6 +47,15 @@ LAN endpoint responses were approximately 40–70ms; container health remained
 healthy afterward. The original prepared PNG, edition 001 and publication date
 were unchanged.
 
+Browser fitting and native-page scrolling were deployed as
+[v1.5.2](https://github.com/danyal/nyt-to-pdf/releases/tag/v1.5.2), source
+`2de467b57fbdb92f71fca804d583ee722ced93fb`. The public amd64 image digest is
+`sha256:130c798bec12f69b86300c6672190112a00bdcde12d94ab13ce78120bc71c478`.
+All 32 tests and three container smoke checks passed. Live Chrome verification
+confirmed that the complete preview fits its window and the native 1440 × 2560
+page scrolls to the bottom. The PNG is unchanged, container health is healthy,
+and recent logs contain no tracebacks. Physical-frame placement remains untested.
+
 The publication day starts at **05:00 America/Los_Angeles**, including daylight
 saving. Before that time the rolling URL retains the preceding publication day;
 an explicit dated preview can show a prepared future edition. The first launch
