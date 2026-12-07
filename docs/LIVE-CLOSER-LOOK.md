@@ -4,6 +4,21 @@ The first production edition is **001**, dated **December 7, 2026**. Prototype
 numbers are separate. Later deployments and retries preserve the production
 sequence. Main headlines use sentence case, preserving names and acronyms.
 
+Deployed on December 6, 2026 Pacific time as
+[v1.5.0](https://github.com/danyal/nyt-to-pdf/releases/tag/v1.5.0), source commit
+`6bdb744f981e6d52b3938101b683cda366311382`. The public amd64 image digest is
+`sha256:97fa11533df34df60c015a3734199d9982dcb5437228ae38db79b285ec2e58cc`.
+The running image and saved Unraid template were updated; the previous container
+and private configuration/cache backups were retained for rollback.
+
+Verification passed 28 tests and both container smoke checks in GitHub. The
+published image then passed isolated and live checks for both modes. LAN checks
+confirmed the exact 1440 × 2560 bordered artwork and the December 6 NYT front
+page at 1480 × 2665 with the recovered offsets. The running release was also
+checked against its real prepared data at a simulated 04:59:59/05:00 Pacific
+boundary. These checks establish feed readiness; physical-frame placement still
+needs observation. Daily research/generation remains disabled.
+
 Use the existing renderer host and port with `/?mode=closer-look` in Visionect.
 Keep the URL without a date for daily use. For explicit preview, append
 `&date=2026-12-07`. The root `/` and `/?mode=nyt` retain the existing newspaper

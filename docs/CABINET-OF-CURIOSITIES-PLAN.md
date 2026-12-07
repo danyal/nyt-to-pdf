@@ -4,6 +4,12 @@ Revised December 6, 2026. Two local template editions and a supervised fresh-edi
 trial on Unraid are complete. Prepared-edition delivery is implemented for the
 first production launch; unattended daily preparation remains future work.
 
+The delivery milestone is now deployed as v1.5.0: `/?mode=closer-look`, dated
+preview and read-only status are live alongside NYT. First production edition
+001 is prepared for December 7 at 05:00 Pacific, with a sentence-case headline.
+See [live delivery](LIVE-CLOSER-LOOK.md) for the verified behavior and the
+remaining unattended-generation work.
+
 ## Current prototype
 
 Edition 001, **Music made of glass**, is implemented in `frame/render.py`, with
