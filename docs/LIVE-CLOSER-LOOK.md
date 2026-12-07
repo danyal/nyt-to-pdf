@@ -24,6 +24,13 @@ Keep the URL without a date for daily use. For explicit preview, append
 `&date=2026-12-07`. The root `/` and `/?mode=nyt` retain the existing newspaper
 behavior and image offsets.
 
+The HTTP server handles concurrent connections and expires idle/incomplete
+connections after five seconds. A slow NYT refresh does not block health,
+status or prepared-edition requests; concurrent newspaper reads share the last
+good PNG while one refresh is in progress. Socket regressions and a container
+smoke check cover browser speculative connections, which the initial sequential
+v1.5.0 deployment checks did not detect.
+
 The publication day starts at **05:00 America/Los_Angeles**, including daylight
 saving. Before that time the rolling URL retains the preceding publication day;
 an explicit dated preview can show a prepared future edition. The first launch

@@ -7,9 +7,12 @@ import logging
 import os
 from pathlib import Path
 import tempfile
+from socketserver import ThreadingMixIn
+import threading
 import time
+from wsgiref.simple_server import ServerHandler, WSGIRequestHandler, WSGIServer, make_server
 
-from bottle import Bottle, HTTPResponse, request, run, static_file
+from bottle import Bottle, HTTPResponse, request, static_file
 from pdf2image import convert_from_bytes
 import requests
 from frame import publication
@@ -18,6 +21,67 @@ app = Bottle()
 LOGGER = logging.getLogger(__name__)
 IMAGE_PATH = Path(os.environ.get("IMAGE_PATH", str(Path(__file__).with_name("nyt_fp.png"))))
 CLOSER_LOOK_PATH = Path(os.environ.get("CLOSER_LOOK_PATH", str(IMAGE_PATH.parent / "closer-look")))
+NYT_REFRESH_LOCK = threading.Lock()
+
+
+class ConcurrentWSGIServer(ThreadingMixIn, WSGIServer):
+    """Idle browser connections and slow NYT downloads cannot block the feed."""
+    daemon_threads = True
+    block_on_close = False
+    request_queue_size = 64
+    connection_timeout = 5
+
+    def __init__(self, *args, **kwargs):
+        self.connection_slots = threading.BoundedSemaphore(32)
+        super().__init__(*args, **kwargs)
+
+    def get_request(self):
+        connection, address = super().get_request()
+        connection.settimeout(self.connection_timeout)
+        return connection, address
+
+    def process_request(self, connection, address):
+        if not self.connection_slots.acquire(blocking=False):
+            self.shutdown_request(connection)
+            return
+        try:
+            super().process_request(connection, address)
+        except BaseException:
+            self.connection_slots.release()
+            raise
+
+    def process_request_thread(self, connection, address):
+        try:
+            super().process_request_thread(connection, address)
+        finally:
+            self.connection_slots.release()
+
+
+class ConcurrentWSGIHandler(WSGIRequestHandler):
+    def address_string(self):
+        return self.client_address[0]
+
+    def handle(self):
+        # WSGIRequestHandler's stock handler hardcodes multithread=False.
+        try:
+            self.raw_requestline = self.rfile.readline(65537)
+            if len(self.raw_requestline) > 65536:
+                self.requestline = self.request_version = self.command = ''
+                self.send_error(414)
+                return
+            if not self.parse_request():
+                return
+            handler = ServerHandler(self.rfile, self.wfile, self.get_stderr(),
+                                    self.get_environ(), multithread=True)
+            handler.request_handler = self
+            handler.run(self.server.get_app())
+        except (TimeoutError, ConnectionResetError, BrokenPipeError):
+            # Browsers may open a speculative connection without sending a request.
+            return
+
+
+def make_http_server(host='0.0.0.0', port=8001):
+    return make_server(host, port, app, ConcurrentWSGIServer, ConcurrentWSGIHandler)
 
 
 def refresh_image(today=None):
@@ -130,13 +194,19 @@ def main():
         return HTTPResponse(status=400, body=str(error))
     if mode == 'closer-look':
         return closer_look_page()
-    try:
-        refresh_image()
-    except Exception:
-        LOGGER.exception("Unable to refresh NYT front page")
-        if not IMAGE_PATH.is_file():
-            return HTTPResponse(status=502, body="<body>Error fetching NYT front page</body>")
-        # Keep the display usable during an upstream outage.
+    if NYT_REFRESH_LOCK.acquire(blocking=False):
+        try:
+            try:
+                refresh_image()
+            except Exception:
+                LOGGER.exception("Unable to refresh NYT front page")
+                if not IMAGE_PATH.is_file():
+                    return HTTPResponse(status=502, body="<body>Error fetching NYT front page</body>")
+                # Keep the display usable during an upstream outage.
+        finally:
+            NYT_REFRESH_LOCK.release()
+    elif not IMAGE_PATH.is_file():
+        return HTTPResponse(status=503, body="<body>NYT front page is being prepared</body>")
     return (
         '<body style="margin-left: -23px; margin-top: -35px;">'
         f'<img src="image/nyt_fp.png?{time.time()}" />'
@@ -146,4 +216,6 @@ def main():
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
-    run(app=app, host='0.0.0.0', port=8001)
+    with make_http_server() as httpd:
+        LOGGER.info('Serving NYT and A Closer Look on port 8001')
+        httpd.serve_forever()
