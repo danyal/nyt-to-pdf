@@ -116,3 +116,12 @@ python -m frame.publication --test --root /data/closer-look --record RECORD.json
 ```
 
 The test assignment is immutable and does not advance the production counter.
+
+Deployed as [v1.5.3](https://github.com/danyal/nyt-to-pdf/releases/tag/v1.5.3),
+source `4f4bc25ca70c9623c9e87987f6de2b9dc3066b1d`, amd64 image digest
+`sha256:a05f47e02bacedca719d93c2d51601be8891184230353e3fb570a58ec57fc618`.
+All 33 tests and three container smoke checks passed. Live checks confirmed
+rolling and explicit test delivery, the exact test PNG checksum, browser image
+loading and fit, healthy container state and preserved NYT behavior. Using the
+actual prepared data, simulated 04:59:59/05:00 Pacific selection returned 000/001.
+Edition 001's PNG is unchanged; rollback configuration and container were retained.
