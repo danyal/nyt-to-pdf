@@ -31,6 +31,15 @@ good PNG while one refresh is in progress. Socket regressions and a container
 smoke check cover browser speculative connections, which the initial sequential
 v1.5.0 deployment checks did not detect.
 
+The observed browser stall was fixed and deployed as
+[v1.5.1](https://github.com/danyal/nyt-to-pdf/releases/tag/v1.5.1), source
+`db9335d369a5961eafc9373e984c39452f152356`. Verification passed 32 tests and three
+container smoke checks. The released server responded while six idle sockets
+were held open, and the complete 1440 × 2560 preview image loaded in Chrome.
+LAN endpoint responses were approximately 40–70ms; container health remained
+healthy afterward. The original prepared PNG, edition 001 and publication date
+were unchanged.
+
 The publication day starts at **05:00 America/Los_Angeles**, including daylight
 saving. Before that time the rolling URL retains the preceding publication day;
 an explicit dated preview can show a prepared future edition. The first launch
