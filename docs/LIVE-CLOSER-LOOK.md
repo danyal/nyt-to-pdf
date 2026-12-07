@@ -24,6 +24,13 @@ Keep the URL without a date for daily use. For explicit preview, append
 `&date=2026-12-07`. The root `/` and `/?mode=nyt` retain the existing newspaper
 behavior and image offsets.
 
+For desktop/mobile review, use `/preview` or `/preview?date=2026-12-07`. This
+separate browser page fits the complete image to the available window and links
+to the native-size page and PNG download. Use `/?mode=closer-look` in Visionect:
+its image remains 1440 × 2560 without browser-preview scaling. The native page
+also allows scrolling when opened in a smaller browser window. Both pages use
+the identical immutable PNG; preview styling does not alter the artwork.
+
 The HTTP server handles concurrent connections and expires idle/incomplete
 connections after five seconds. A slow NYT refresh does not block health,
 status or prepared-edition requests; concurrent newspaper reads share the last

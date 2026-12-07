@@ -123,6 +123,11 @@ class PublicationTests(unittest.TestCase):
                 self.assertIn(edition.image_url.encode(), result['body'])
                 self.assertEqual(result['headers']['Cache-Control'], 'no-store')
                 self.assertNotIn(b'-23px', result['body'])
+            preview = request('/preview?date=2026-12-07')
+            self.assertEqual(preview['status'], '200 OK')
+            self.assertIn(edition.image_url.encode(), preview['body'])
+            self.assertEqual(preview['headers']['X-Edition'], result['headers']['X-Edition'])
+            self.assertEqual(preview['headers']['X-Publication-Date'], result['headers']['X-Publication-Date'])
             image = request(edition.image_url)
             self.assertEqual(image['body'], edition.path.read_bytes())
             self.assertIn('immutable', image['headers']['Cache-Control'])
@@ -138,9 +143,12 @@ class PublicationTests(unittest.TestCase):
              patch.object(publication, 'publication_day', return_value=date(2026, 12, 6)):
             self.assertTrue(request('/?mode=closer-look')['status'].startswith('503'))
             self.assertEqual(request('/?mode=closer-look&date=2026-12-07')['status'], '200 OK')
+            self.assertEqual(request('/preview?date=2026-12-07')['status'], '200 OK')
             for url in ('/?mode=unknown', '/?mode=nyt&mode=closer-look',
                         '/?mode=closer-look&date=20261207',
-                        '/?mode=closer-look&date=2026-12-07&date=2026-12-08'):
+                        '/?mode=closer-look&date=2026-12-07&date=2026-12-08',
+                        '/preview?mode=nyt', '/preview?date=20261207',
+                        '/preview?date=2026-12-07&date=2026-12-08'):
                 self.assertTrue(request(url)['status'].startswith('400'), url)
             self.assertTrue(request('/image/closer-look/anything.png')['status'].startswith('404'))
 

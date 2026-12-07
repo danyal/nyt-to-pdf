@@ -163,7 +163,17 @@ def publication_status():
                         headers={'Content-Type': 'application/json', 'Cache-Control': 'no-store'})
 
 
-def closer_look_page():
+@app.get('/preview')
+def browser_preview():
+    try:
+        if requested_mode('closer-look') != 'closer-look':
+            raise ValueError('Preview is available for closer-look')
+    except ValueError as error:
+        return HTTPResponse(status=400, body=str(error))
+    return closer_look_page(preview=True)
+
+
+def closer_look_page(preview=False):
     dates = request.query.getall('date')
     try:
         if len(dates) > 1:
@@ -177,9 +187,27 @@ def closer_look_page():
         return HTTPResponse(status=503, body='A Closer Look edition is not ready yet.', headers=headers)
     headers.update({'X-Edition': str(edition.number), 'X-Publication-Date': edition.day.isoformat(),
                     'X-Edition-Stale': str(edition.day < day).lower()})
+    if preview:
+        return HTTPResponse(body=(
+            '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<title>A Closer Look preview</title><style>'
+            '*{box-sizing:border-box}body{margin:0;background:#ecebe7;color:#242424;font:15px system-ui,sans-serif}'
+            'header{padding:16px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}'
+            'header strong{margin-right:auto}a{color:inherit;text-underline-offset:3px}'
+            'main{padding:0 16px 16px;display:flex;justify-content:center}'
+            'img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 120px);'
+            'max-height:calc(100dvh - 120px);object-fit:contain;background:white}'
+            '</style></head><body><header>'
+            f'<strong>A Closer Look {edition.number:03d} · Preview</strong>'
+            f'<a href="/?mode=closer-look&amp;date={edition.day.isoformat()}">Native size</a>'
+            f'<a href="{edition.image_url}" download="a-closer-look-{edition.number:03d}.png">Download PNG</a>'
+            '</header><main>'
+            f'<img src="{edition.image_url}" width="1440" height="2560" alt="A Closer Look {edition.number:03d}">'
+            '</main></body></html>'
+        ), headers=headers)
     return HTTPResponse(body=(
         '<!doctype html><html><head><meta name="viewport" content="width=1440, initial-scale=1">'
-        '<style>html,body{margin:0;padding:0;width:1440px;height:2560px;overflow:hidden;background:white}'
+        '<style>html,body{margin:0;padding:0;width:1440px;height:2560px;overflow:auto;background:white}'
         'img{display:block;width:1440px;height:2560px}</style></head><body>'
         f'<img src="{edition.image_url}" width="1440" height="2560" alt="A Closer Look {edition.number:03d}">'
         '</body></html>'
