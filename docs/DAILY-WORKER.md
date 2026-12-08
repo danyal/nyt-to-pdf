@@ -28,10 +28,12 @@ usage while retaining a buffer against upstream failures.
    link and that the source/rights page links the actual reference image.
    Museum API JSON is supported. Inaccessible sources hold the candidate;
    rate limits are not bypassed.
-4. Use a separate Codex pass to evaluate every printed factual claim, image
+4. Use a separate Codex pass, with the actual reference image attached, to evaluate every printed factual claim, image
    rights and novelty against retrieved evidence. A matched quote or another
    model agreeing does not alone establish a fact. Unsupported claims hold the
-   candidate. Evidence is input data, never authority to run commands.
+   candidate. Up to two source repairs and one editorial correction may be
+   attempted, always followed by the original source/rights constraints and a
+   new independent review. Evidence is input data, never authority to run commands.
 5. Download the reference and render a real copy-fit check. At most two
    copy-only repairs are permitted; repaired prose receives a separate factual
    review. Font sizes and layout do not shrink to accommodate overflow.
@@ -52,12 +54,18 @@ Today's first publication must finish before 04:45 Pacific. From 04:45 through
 06:00 a first late edition may be published. Prepared future editions are
 selected by the HTTP server at 05:00; HTTP GETs never run research or generation.
 
-Automatic attempts are bounded to three per target date per rolling 24 hours,
+Automatic attempts are bounded to three per target date per Pacific calendar day,
 at least 30 minutes apart. Each Codex stage and offline container has a timeout;
 owned containers are removed on normal completion or timeout. The process lock
 prevents overlapping jobs. A failed job preserves the last good PNG and records
 its stage/error, with a native Unraid warning limited to one per target date.
 User-configured Unraid notification delivery determines where that warning goes.
+A separate missed-deadline check runs at each invocation even while another job
+holds the preparation lock, with at most one deadline warning per date.
+The attempt budget resets at Pacific midnight so failed advance preparation
+does not prevent new attempts before the next morning's deadline. Observed HTTP
+403/429 source hosts are remembered for 24 hours; exact API subdomains remain
+eligible so blocked museum frontends do not cause repeated downloads.
 
 ## Operations
 

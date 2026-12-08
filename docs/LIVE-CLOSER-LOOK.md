@@ -126,3 +126,68 @@ rolling and explicit test delivery, the exact test PNG checksum, browser image
 loading and fit, healthy container state and preserved NYT behavior. Using the
 actual prepared data, simulated 04:59:59/05:00 Pacific selection returned 000/001.
 Edition 001's PNG is unchanged; rollback configuration and container were retained.
+
+## Daily worker deployment — December 8, 2026
+
+The renderer/status release is
+[v1.6.0](https://github.com/danyal/nyt-to-pdf/releases/tag/v1.6.0), source
+`c1ae0341388634734d14ec270e654c033dc948cb`, amd64 release digest
+`sha256:9b79efd5923972e1bc6c72b27e8729639ed8d26d0bc88e29f525faad6c330a02`.
+The separate trusted worker and scheduler installer run source
+`18547a1de21de364ef65edac3e7f2e593fa8e0ff`. All 42 regression tests and the three
+container smoke checks passed. Main pushes continue to update only `edge`;
+the deployed delivery image came from the non-prerelease release workflow.
+
+The catch-up run published **002, “Scales in motion,” dated December 8**, at
+11:25 Pacific after source acquisition/quotation matching, file-level CC0
+verification, independent factual review with the reference attached, native
+reference-guided artwork, real copy-fit rendering and independent final-image
+review. Lossless JPEG-to-PNG reference conversion was checked by decoded RGBA
+pixel comparison, with hashes retained. The publisher validated the final
+1440 × 2560 opaque grayscale PNG, all sixteen gray levels and complete 32px border.
+The rolling URL serves its exact immutable artifact with `stale: false`.
+Chrome loaded the complete image in the fitted preview. This was a late
+catch-up publication; it does not demonstrate meeting that morning's deadline.
+
+The persistent Unraid User Scripts schedule is enabled every 15 minutes. Both
+saved scheduling and the live plugin crontab were verified, existing jobs were
+preserved, and a clock-triggered run began automatically at **11:30:01 Pacific**
+for edition 003 / December 9. Runtime status shows `enabled: true`, a live
+heartbeat, target date/number, last successful publication and reserve count.
+Native preparation-failure and missed-deadline notification requests were
+accepted during testing. External notification delivery depends on Unraid's
+configured channels. The target reserve is two future days; readiness is counted
+only after a validated dated publication, not when research starts.
+
+Private backups retain the prior container, cache, DockerMan template, scheduler
+configuration and versioned worker bundles. The NYT endpoints and actual Poppler
+output passed verification, and the separate Visionect stack was not replaced.
+Physical-frame display of the newly published edition remains unobserved.
+
+
+The first scheduled candidate was held because museum frontend pages denied
+retrieval. The worker now remembers observed HTTP 403/429 hosts for 24 hours
+while keeping distinct API subdomains eligible. Repairs must use the original
+source constraints. Only actually cited factual evidence and the exact image's
+rights page are mandatory downloads; an unused catalogue identifier link does
+not substitute for evidence or block otherwise verified API sources. A generic
+website/structured-data CC0 footer cannot satisfy the image-rights gate.
+
+A fresh retry then autonomously researched and prepared **003, “A Shell on Legs,”
+for December 9**, completing at 11:54 Pacific. The subject is a nautilus-shell
+cup in the form of an ostrich. Its exact photograph has an explicit file-level
+CC0 dedication. All source, lossless-reference, fit, native-artwork and final
+visual gates passed. The current rolling feed remains 002; an explicit dated
+preview can display 003. A real-data 04:59:59/05:00 Pacific selection check returned
+002/003, and Chrome loaded the full 1440 × 2560 bordered future edition.
+The noon User Scripts event started edition 004 / December 10 without a manual
+launcher invocation, exercising the final installed worker and reserve logic.
+
+
+The fully clock-triggered noon run completed **004, “Holes that weave,” for
+December 10**, featuring a Jacquard loom, without a manual launcher or per-edition
+content correction. Both future days are now validated and committed. A repeated
+routine invocation returned `ready` / `idle` with two future days, created no
+job and changed no published records/artifacts. Real-data checks at the two
+upcoming 04:59:59/05:00 Pacific boundaries returned 002/003 and 003/004. The live
+rolling feed continues to serve December 8's 002 until the next publication day.

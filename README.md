@@ -55,6 +55,19 @@ Unit tests exercise missing-edition fallback, HTTP errors, cached-image survival
 display offsets, static-image restrictions, and health behavior. The container
 smoke test also exercises real Poppler with a generated PDF, without NYT access.
 
+## A Closer Look daily feed
+
+Use `/?mode=closer-look` for the prepared daily edition. `/preview` fits it to a
+browser window, and `/status?mode=closer-look` reports freshness and worker
+progress. Add `edition=000` for the permanent bordered test edition. Production
+editions change at 05:00 Pacific; a missing edition retains the last good image
+with explicit stale status.
+
+The [daily Unraid worker](docs/DAILY-WORKER.md) uses the existing isolated Codex
+ChatGPT login to research, check, illustrate, render and publish editions ahead
+of time. It runs separately from the HTTP renderer; credentials and daily assets
+are excluded from the delivery image. See [deployment verification](docs/LIVE-CLOSER-LOOK.md).
+
 ## A Closer Look — local template prototype
 
 The first edition is a native portrait study for the daily curiosity series.

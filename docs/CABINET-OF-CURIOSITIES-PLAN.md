@@ -1,14 +1,18 @@
 # Switchable frame content: daily curiosity series implementation plan
 
-Revised December 6, 2026. Two local template editions and a supervised fresh-edition
-trial on Unraid are complete. Prepared-edition delivery is implemented for the
-first production launch; unattended daily preparation remains future work.
+Implementation update, December 8, 2026: the Codex-on-Unraid daily coordinator,
+persistent scheduling installer, bounded repairs/retries and worker status are
+implemented. See [daily worker operations](DAILY-WORKER.md) and
+[live verification](LIVE-CLOSER-LOOK.md) for current deployment state. The earlier
+proposal and trial notes below describe how the project reached this point;
+proposed reserve sizes and historical disabled-schedule statements are not the
+current operational configuration.
 
-The delivery milestone is now deployed as v1.5.0: `/?mode=closer-look`, dated
+The initial delivery milestone was deployed as v1.5.0: `/?mode=closer-look`, dated
 preview and read-only status are live alongside NYT. First production edition
-001 is prepared for December 7 at 05:00 Pacific, with a sentence-case headline.
+001 was prepared for December 7 at 05:00 Pacific, with a sentence-case headline.
 See [live delivery](LIVE-CLOSER-LOOK.md) for the verified behavior and the
-remaining unattended-generation work.
+current worker deployment and verification.
 
 ## Current prototype
 
