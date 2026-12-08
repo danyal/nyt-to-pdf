@@ -127,7 +127,7 @@ def validate_proposal(proposal, history):
         public_url(ref[field], SOURCE_HOSTS, resolve=False)
     public_url(ref['license_page'], LICENSE_HOSTS, resolve=False)
     public_url(ref['download_url'], IMAGE_HOSTS, resolve=False)
-    if len(proposal['factual_sources']) < 2 or not proposal['claim_checks']:
+    if len({s['url'].split('#', 1)[0] for s in proposal['factual_sources']}) < 2 or not proposal['claim_checks']:
         raise ValueError('Two sources and claim checks are required')
     for source in proposal['factual_sources']:
         public_url(source['url'], SOURCE_HOSTS, resolve=False)
@@ -145,7 +145,7 @@ def validate_proposal(proposal, history):
 def evidence_packet(work, proposal):
     ref = proposal['reference']
     urls = list(dict.fromkeys([s['url'] for s in proposal['factual_sources']] +
-                              [ref[k] for k in ('source_page', 'object_page', 'license_page')]))
+                              [ref[k] for k in ('source_page', 'license_page')]))
     if len(urls) > 10:
         raise ValueError('Too many source pages')
     docs, texts, raw = [], {}, {}

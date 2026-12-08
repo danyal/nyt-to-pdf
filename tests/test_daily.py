@@ -68,6 +68,13 @@ class DailyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(daily, 'download', return_value=page.replace(image, 'other-image.png').encode()):
             with self.assertRaisesRegex(ValueError, 'Exact reference'):
                 daily.evidence_packet(Path(folder), proposal)
+        proposal['claim_checks'][0]['support'] = 'This exact object was made from wrought iron'
+        proposal['reference']['object_page'] = 'https://www.metmuseum.org/art/collection/search/123'
+        def fetch(url, *args):
+            self.assertNotEqual(url, proposal['reference']['object_page'])
+            return page.encode()
+        with tempfile.TemporaryDirectory() as folder, patch.object(daily, 'download', side_effect=fetch):
+            self.assertTrue(daily.evidence_packet(Path(folder), proposal)['claims'])
 
     def test_public_downloads_reject_credentials_private_hosts_and_lookalikes(self):
         for url in ('http://commons.wikimedia.org/a', 'https://commons.wikimedia.org.evil.test/a',
