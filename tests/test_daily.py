@@ -57,7 +57,8 @@ class DailyTests(unittest.TestCase):
                                   'download_url': image}, 'factual_sources': [{'url': url}],
                     'claim_checks': [{'claim': 'Documented identity', 'support': 'This exact object was made from wrought iron',
                                       'source_urls': [url]}]}
-        page = ('<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>'
+        page = ('This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.'
+                '<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>'
                 f'<a href="{image}">Original file</a><p>This exact object was made from wrought iron. '
                 'Additional description provides sufficient source text for independent evaluation.</p>')
         with tempfile.TemporaryDirectory() as folder, patch.object(daily, 'download', return_value=page.encode()):
@@ -75,6 +76,11 @@ class DailyTests(unittest.TestCase):
             return page.encode()
         with tempfile.TemporaryDirectory() as folder, patch.object(daily, 'download', side_effect=fetch):
             self.assertTrue(daily.evidence_packet(Path(folder), proposal)['claims'])
+        footer_only = page.replace('This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.',
+                                   'All structured metadata on this website is available under CC0; the photograph uses a different license.')
+        with tempfile.TemporaryDirectory() as folder, patch.object(daily, 'download', return_value=footer_only.encode()):
+            with self.assertRaisesRegex(ValueError, 'metadata/footer'):
+                daily.evidence_packet(Path(folder), proposal)
 
     def test_public_downloads_reject_credentials_private_hosts_and_lookalikes(self):
         for url in ('http://commons.wikimedia.org/a', 'https://commons.wikimedia.org.evil.test/a',
