@@ -630,9 +630,12 @@ def run(config, *, force=False, now=None, resume=None):
         attempts = json.loads(attempts_path.read_text()) if attempts_path.exists() else {}
         recent = attempts.get(day.isoformat(), [])
         epoch = now.timestamp()
-        recent = [instant for instant in recent if epoch - instant < 86400]
+        recent = [instant for instant in recent if epoch - instant < 172800]
+        budget_day = now.astimezone(publication.PACIFIC).date()
+        today_attempts = [instant for instant in recent if
+                          datetime.fromtimestamp(instant, publication.PACIFIC).date() == budget_day]
         # Bounded automatic retries; manual --force bypasses only the retry budget, never content gates.
-        if not force and (len(recent) >= config.get('max_attempts', 3) or (recent and epoch - recent[-1] < 1800)):
+        if not force and (len(today_attempts) >= config.get('max_attempts', 3) or (recent and epoch - recent[-1] < 1800)):
             worker.status(state='held', stage='retry_wait', last_error='Retry budget or 30-minute backoff; see private job logs')
             return 0
         attempts[day.isoformat()] = recent + [epoch]

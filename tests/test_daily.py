@@ -99,6 +99,22 @@ class DailyTests(unittest.TestCase):
             self.assertEqual(publication.prepared_days(config['published']), [])
             self.assertEqual(json.loads((folder / 'published/worker-status.json').read_text())['state'], 'held')
 
+    def test_retry_budget_recovers_at_pacific_midnight_before_morning_deadline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = {'home': str(root), 'published': str(root / 'published'), 'codex_state': str(root / 'auth'),
+                      'codex_image': 'sha256:' + 'a' * 64, 'render_image': 'sha256:' + 'b' * 64, 'max_attempts': 1}
+            day = publication.parse_date('2026-12-09')
+            with patch.object(daily, 'target_dates', return_value=[day]), \
+                 patch.object(daily.Worker, 'prepare', side_effect=ValueError('upstream unavailable')) as prepare:
+                with self.assertRaises(ValueError):
+                    daily.run(config, now=datetime.fromisoformat('2026-12-09T06:00:00+00:00'))  # Dec 8, 22:00
+                daily.run(config, now=datetime.fromisoformat('2026-12-09T07:00:00+00:00'))
+                self.assertEqual(prepare.call_count, 1)
+                with self.assertRaises(ValueError):
+                    daily.run(config, now=datetime.fromisoformat('2026-12-09T08:00:00+00:00'))  # Dec 9, midnight
+                self.assertEqual(prepare.call_count, 2)
+
 
 if __name__ == '__main__':
     unittest.main()
