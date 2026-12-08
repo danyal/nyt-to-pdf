@@ -16,6 +16,22 @@ class DailyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             daily.command_result('WARNING: container failed without a receipt')
 
+    def test_unavailable_frontend_memory_expires_and_keeps_api_subdomains_available(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = {'home': str(root), 'published': str(root / 'published'), 'codex_state': str(root / 'auth'),
+                      'codex_image': 'sha256:' + 'a' * 64, 'render_image': 'sha256:' + 'b' * 64}
+            worker = daily.Worker(config)
+            daily.atomic_json(root / 'source-retrieval.json', {'unavailable': [
+                {'url': 'https://www.metmuseum.org/art/collection/search/1', 'error': 'Source retrieval failed HTTP 429'},
+                {'url': 'https://api.artic.edu/a', 'error': 'temporary timeout'}]})
+            with patch.object(daily.time, 'time', return_value=100000):
+                worker.remember_source_failures(root)
+                self.assertEqual(worker.unavailable_hosts(), ['metmuseum.org'])
+                self.assertNotIn('collectionapi.metmuseum.org', worker.unavailable_hosts())
+            with patch.object(daily.time, 'time', return_value=186401):
+                self.assertEqual(worker.unavailable_hosts(), [])
+
     def test_reserve_catches_up_without_backfilling_missed_days(self):
         with tempfile.TemporaryDirectory() as root:
             clock = datetime.fromisoformat('2026-12-08T18:00:00+00:00')
