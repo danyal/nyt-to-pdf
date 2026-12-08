@@ -59,7 +59,7 @@ def install(config_path):
     temporary.chmod(0o600)
     temporary.replace(config_path)
     # Verify the live crontab, not merely the saved JSON.
-    live = subprocess.check_output(['crontab', '-l'], text=True)
+    live = subprocess.check_output(['crontab', '-c', '/etc/cron.d', '-l'], text=True)
     if str(script_path) not in live:
         raise RuntimeError('Persistent schedule saved but not present in the running crontab')
     print(json.dumps({'scheduler': 'enabled', 'frequency': '*/15 * * * *',
