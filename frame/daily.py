@@ -24,6 +24,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import uuid
 
 from frame import publication
+from worker import shared_client
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_HOSTS = ('si.edu', 'artic.edu', 'metmuseum.org', 'commons.wikimedia.org',
@@ -244,9 +245,8 @@ class Worker:
         self.state = Path(config['codex_state'])
         self.repo = Path(config.get('repo', ROOT))
         self.status_path = self.published / 'worker-status.json'
-        for image in ('codex_image', 'render_image'):
-            if not re.fullmatch(r'sha256:[a-f0-9]{64}', config[image]):
-                raise ValueError('Worker runtimes must be pinned to installed image IDs')
+        if not re.fullmatch(r'sha256:[a-f0-9]{64}', config['render_image']):
+            raise ValueError('Renderer runtime must be pinned to an installed image ID')
 
     def status(self, **values):
         now = datetime.now(timezone.utc).isoformat()
@@ -303,44 +303,18 @@ class Worker:
                                                   'effort': 'high', 'images': list(images)})
         if schema:
             atomic_json(work / f'{stage}.schema.json', schema)
-        self.owned(work)
-        name = 'closer-look-' + uuid.uuid4().hex[:16]
-        cmd = ['docker', 'run', '--rm', '-i', '--init', '--name', name, '--read-only',
-               '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--pids-limit', '256',
-               '--memory', '3g', '--cpus', '2', '--tmpfs', '/tmp',
-               '--mount', f'type=bind,src={self.state},dst=/home/node/.codex',
-               '--mount', f'type=bind,src={work},dst=/workspace', '--workdir', '/workspace',
-               self.config['codex_image'], '--disable', 'shell_tool', '--disable', 'unified_exec',
-               '--model', self.config['model'], '-c', 'model_reasoning_effort="high"', '-c', 'approval_policy="never"']
-        if search:
-            cmd += ['--search']
-        if art:
-            cmd += ['--enable', 'image_generation']
-        cmd += ['exec', '--json', '--sandbox', 'workspace-write', '--skip-git-repo-check']
-        for image in images:
-            cmd += ['--image', '/workspace/' + image]
-        if schema:
-            cmd += ['--output-schema', f'/workspace/{stage}.schema.json', '-o', f'/workspace/{stage}.json']
-        cmd += ['-']
+        job = shared_client.submit(self.config['shared_worker_root'], self.config.get('project', 'closer-look'),
+                                   work, prompt, model=self.config['model'], effort='high', images=images,
+                                   schema=schema, search=search, art=art, timeout=timeout)
+        atomic_json(work / f'{stage}.shared-job.json', {'project': self.config.get('project', 'closer-look'), 'job': str(job)})
         try:
-            with (work / f'{stage}.events.jsonl').open('w') as out, (work / f'{stage}.stderr.log').open('w') as err:
-                process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=out, stderr=err, text=True)
-                process.stdin.write(prompt)
-                process.stdin.close()
-                start = time.monotonic()
-                while process.poll() is None:
-                    self.status(stage=stage)
-                    if time.monotonic() - start > timeout:
-                        raise subprocess.TimeoutExpired(cmd[:5], timeout)
-                    time.sleep(10)
-                if process.returncode:
-                    raise RuntimeError(f'Codex {stage} exited {process.returncode}; see private stage logs')
+            shared_client.wait(job, deadline=timeout + 3600, heartbeat=lambda: self.status(stage=stage))
         finally:
-            subprocess.run(['docker', 'rm', '-f', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-            if 'process' in locals() and process.poll() is None:
-                process.kill()
-                process.wait()
+            for source, target in [('events.jsonl', f'{stage}.events.jsonl'), ('stderr.log', f'{stage}.stderr.log')]:
+                if (job / 'logs' / source).exists():
+                    shutil.copyfile(job / 'logs' / source, work / target)
         if schema:
+            shutil.copyfile(job / 'outputs/result.json', work / f'{stage}.json')
             result = json.loads((work / f'{stage}.json').read_text())
             if not isinstance(result, dict):
                 raise ValueError('Codex structured output was not an object')

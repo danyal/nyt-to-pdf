@@ -1,8 +1,9 @@
 # A Closer Look daily preparation on Unraid
 
 The trusted host coordinator in `frame/daily.py` runs independently of the HTTP
-renderer. Codex runs in the previously validated non-root, read-only container
-with its existing isolated ChatGPT login. It uses GPT-6.2 Sol with high reasoning,
+renderer. AI stages submit project-scoped jobs to the persistent, non-root,
+read-only [shared Codex worker](SHARED-CODEX-WORKER.md), using its existing
+ChatGPT login. It uses GPT-6.2 Sol with high reasoning,
 native web research and native reference-image generation. No separately billed
 API key is supplied. Plan allowance, service availability and login expiry can
 still interrupt preparation.
@@ -56,8 +57,10 @@ selected by the HTTP server at 05:00; HTTP GETs never run research or generation
 
 Automatic attempts are bounded to three per target date per Pacific calendar day,
 at least 30 minutes apart. Each Codex stage and offline container has a timeout;
-owned containers are removed on normal completion or timeout. The process lock
-prevents overlapping jobs. A failed job preserves the last good PNG and records
+offline render containers are removed on completion or timeout. The shared
+Codex container remains running; each AI job has its own timeout and durable
+inputs, outputs, logs and status. The process lock prevents overlapping jobs.
+A failed job preserves the last good PNG and records
 its stage/error, with a native Unraid warning limited to one per target date.
 User-configured Unraid notification delivery determines where that warning goes.
 A separate missed-deadline check runs at each invocation even while another job
@@ -70,8 +73,9 @@ eligible so blocked museum frontends do not cause repeated downloads.
 ## Operations
 
 `worker/config.example.json` documents the private configuration fields. Runtime
-images must be installed and pinned by their complete image IDs. The renderer
-runtime must have Pillow 13 and working RAQM/font shaping; the tested Codex
+images must be installed and pinned by their complete image IDs. The shared
+worker's root and project name are configured separately from the renderer.
+The renderer runtime must have Pillow 13 and working RAQM/font shaping; the tested Codex
 runtime is CLI 0.174.0. Keep authentication outside the checkout, archives and
 container images. Use only the explicit credential-free bundle allowlist from
 the private deployment record; never archive the Codex state directory.

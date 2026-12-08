@@ -67,6 +67,9 @@ The [daily Unraid worker](docs/DAILY-WORKER.md) uses the existing isolated Codex
 ChatGPT login to research, check, illustrate, render and publish editions ahead
 of time. It runs separately from the HTTP renderer; credentials and daily assets
 are excluded from the delivery image. See [deployment verification](docs/LIVE-CLOSER-LOOK.md).
+AI stages use a persistent [shared Codex worker](docs/SHARED-CODEX-WORKER.md)
+with project-scoped persistent inputs, outputs and logs; other trusted workflows
+can use the same submission interface.
 
 ## A Closer Look — local template prototype
 
