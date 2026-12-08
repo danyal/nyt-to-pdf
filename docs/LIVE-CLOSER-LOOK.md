@@ -191,3 +191,26 @@ routine invocation returned `ready` / `idle` with two future days, created no
 job and changed no published records/artifacts. Real-data checks at the two
 upcoming 04:59:59/05:00 Pacific boundaries returned 002/003 and 003/004. The live
 rolling feed continues to serve December 8's 002 until the next publication day.
+
+## Shared Codex runtime
+
+The edition coordinator now uses the persistent project-scoped
+[shared Codex worker](SHARED-CODEX-WORKER.md), deployed from source
+`a604a19b763ed7f5806572fc3a94eb33d288585c`. Its saved Unraid template and autostart
+entry match the running container. Login state, project inputs, outputs, logs,
+and coordinator history are on persistent storage outside the image.
+
+Verification completed two real structured-response jobs in different projects,
+one native two-reference image-generation job, and a final image-input review
+through the actual edition client. Restarting the final container preserved job
+statuses and outputs without replaying completed work. The ordinary edition
+readiness check submitted no jobs because the reserve was already filled.
+
+All 47 tests and the three container smoke checks passed in
+[CI](https://github.com/danyal/nyt-to-pdf/actions/runs/48159471537). Live HTTP checks
+confirmed health, the existing feed and its 1440 × 2560 grayscale PNG with sixteen
+levels. All existing publication manifests, records and artifact files were
+unchanged. This verifies server delivery, not a physical display refresh.
+Private configuration backups, source/image comparison, diff reconciliation and
+a stopped rollback container were retained. The renderer image and its stable
+release were not replaced by this worker change.
