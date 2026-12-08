@@ -90,10 +90,11 @@ committed last under a publication lock. Failed preparation does not replace
 the last good edition. The default storage is the existing persistent `/data`
 volume, under `closer-look/`; `CLOSER_LOOK_PATH` can override that directory.
 
-This release provides delivery and the reviewed first edition. **Unattended
-daily research/generation is not enabled yet.** A later worker must fill future
-dates through the same validated publisher. Until then, stale status is explicit;
-the app does not relabel old content as a fresh daily edition.
+The initial release provided delivery and the reviewed first edition only.
+The daily Codex-on-Unraid coordinator is implemented in v1.6.0; see
+[Daily worker operations](DAILY-WORKER.md) for its scheduling, validation, retry
+and publication behavior. Deployment and first-run verification are recorded below.
+Stale status remains explicit; old content is never relabeled as a fresh edition.
 
 Tests cover Pacific cutoff behavior, publication/retry numbering, future-date
 gating, failed/corrupt artifacts, stable read-only delivery and NYT regressions.

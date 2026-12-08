@@ -179,6 +179,21 @@ class PublicationTests(unittest.TestCase):
                 self.assertTrue(request(url)['status'].startswith('400'), url)
             self.assertTrue(request('/image/closer-look/anything.png')['status'].startswith('404'))
 
+    def test_worker_status_is_optional_bounded_and_does_not_expose_private_fields(self):
+        self.publish()
+        path = self.root / 'worker-status.json'
+        path.write_text(json.dumps({'enabled': True, 'stage': 'research', 'codex_state': '/private/credentials',
+                                    'ready_future_days': 2, 'secret': 'never expose', 'last_error': None}))
+        with patch.object(server, 'CLOSER_LOOK_PATH', self.root):
+            response = request('/status')
+            data = json.loads(response['body'])
+            self.assertEqual(data['worker']['stage'], 'research')
+            self.assertEqual(data['worker']['ready_future_days'], 2)
+            self.assertNotIn(b'credentials', response['body'])
+            self.assertNotIn(b'never expose', response['body'])
+            path.write_text('invalid json')
+            self.assertIsNone(json.loads(request('/status')['body'])['worker'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -127,6 +127,18 @@ def status(root):
             upcoming = select_edition(root, day=candidate, exact=True)
             if upcoming:
                 break
+    worker = None
+    worker_path = Path(root) / 'worker-status.json'
+    try:
+        if not worker_path.is_symlink() and worker_path.stat().st_size <= 16000:
+            saved = json.loads(worker_path.read_text())
+            allowed = ('enabled', 'state', 'stage', 'timezone', 'reserve_target_days', 'heartbeat_utc',
+                       'target_date', 'target_edition', 'last_error', 'last_started_utc', 'last_success_utc',
+                       'last_published_date', 'last_published_edition', 'last_failed_utc', 'ready_future_days', 'deadline_missed')
+            worker = {key: value for key, value in saved.items() if key in allowed and
+                      (value is None or type(value) in (str, bool, int))}
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
     return {"mode": "closer-look", "publication_day": day.isoformat(),
             "ready": edition is not None,
             "edition": edition.number if edition else None,
@@ -134,7 +146,8 @@ def status(root):
             "publication_date": edition.day.isoformat() if edition else None,
             "stale": edition.day < day if edition else None,
             "next_prepared_date": upcoming.day.isoformat() if upcoming else None,
-            "next_prepared_edition": upcoming.number if upcoming else None}
+            "next_prepared_edition": upcoming.number if upcoming else None,
+            "worker": worker}
 
 
 def _immutable_write(path, data):
