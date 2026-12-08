@@ -51,7 +51,8 @@ def install(config_path):
             cron += (row['custom'].strip() + ' /usr/local/emhttp/plugins/user.scripts/startCustom.php '
                      + row['script'] + ' > /dev/null 2>&1\n')
     (plugin / 'customSchedule.cron').write_text(cron + '\n')
-    subprocess.run(['/usr/local/sbin/update_cron'], check=True)
+    # Some Unraid versions ship this shell helper without a valid #! line.
+    subprocess.run(['/bin/bash', '/usr/local/sbin/update_cron'], check=True)
     config['enabled'] = True
     temporary = config_path.with_suffix('.json.tmp')
     temporary.write_text(json.dumps(config, indent=2) + '\n')
