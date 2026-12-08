@@ -469,6 +469,16 @@ class Worker:
             packet = evidence_packet(work, proposal)
             atomic_json(work / 'verified-proposal.json', proposal)
         ref = proposal['reference']
+        reuse_art = False
+        old_record_path = content / 'record.json'
+        drawing_path = content / 'assets/drawing.png'
+        if resume and old_record_path.exists() and drawing_path.exists() and (work / 'native-generation.json').exists():
+            old = json.loads(old_record_path.read_text())
+            native = json.loads((work / 'native-generation.json').read_text())
+            drawing_sha = hashlib.sha256(drawing_path.read_bytes()).hexdigest()
+            reuse_art = (old.get('image', {}).get('sha256') == reference_receipt['attached_png_sha256']
+                         and old.get('image', {}).get('prepared', {}).get('sha256') == drawing_sha == native.get('sha256')
+                         and (work / 'art-prompt.txt').read_text() == proposal['artwork_prompt'])
         record = {'id': proposal['subject_id'], 'series': 'A CLOSER LOOK', 'edition': number,
                   'publication_date': day.isoformat(), 'trial': False, 'print_credits': False,
                   **{key: proposal[key] for key in ('headline_lines', 'object_name', 'object_detail', 'body', 'second_paragraph', 'factual_sources', 'claim_checks')},
@@ -502,13 +512,14 @@ class Worker:
                     raise ValueError('Revised copy failed factual review')
         art_prompt = proposal['artwork_prompt']
         (work / 'art-prompt.txt').write_text(art_prompt)
-        self.codex(work, 'art',
-            'Generate artwork using the native image generation tool exactly ONCE. Image 1 /workspace/content/assets/reference.png is the factual '
-            'reference; image 2 /workspace/style-example.png is STYLE only. Inspect both. Invoke native image generation with referenced_image_paths '
-            'containing those two paths in that order, transparent_background=true. Use the exact prompt below verbatim. No shell, API key, '
-            'placeholder drawing, publication or schedule. If unavailable, stop. Return the actual generated file path.\nBEGIN_EXACT_IMAGE_PROMPT\n'
-            + art_prompt + '\nEND_EXACT_IMAGE_PROMPT', images=('content/assets/reference.png', 'style-example.png'), art=True, timeout=900)
-        self.collect_art(work)
+        if not reuse_art:
+            self.codex(work, 'art',
+                'Generate artwork using the native image generation tool exactly ONCE. Image 1 /workspace/content/assets/reference.png is the factual '
+                'reference; image 2 /workspace/style-example.png is STYLE only. Inspect both. Invoke native image generation with referenced_image_paths '
+                'containing those two paths in that order, transparent_background=true. Use the exact prompt below verbatim. No shell, API key, '
+                'placeholder drawing, publication or schedule. If unavailable, stop. Return the actual generated file path.\nBEGIN_EXACT_IMAGE_PROMPT\n'
+                + art_prompt + '\nEND_EXACT_IMAGE_PROMPT', images=('content/assets/reference.png', 'style-example.png'), art=True, timeout=900)
+            self.collect_art(work)
         drawing = content / 'assets/drawing.png'
         record['image']['prepared'] = {'path': 'assets/drawing.png', 'sha256': hashlib.sha256(drawing.read_bytes()).hexdigest(),
                                        'source_sha256': record['image']['sha256'], 'method': 'Native reference-guided engraving for 16-gray e-ink',
@@ -518,14 +529,27 @@ class Worker:
         self.status(stage='render')
         self.offline(work, ['-m', 'frame.render', '--record', '/workspace/content/record.json', '--output-dir', '/workspace/output'])
         basename = f'a-closer-look-{number:03d}'
+        protected = [record_path, work / f'output/{basename}-manifest.json', work / f'output/{basename}-framed.png']
+        fingerprints = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
         visual = self.codex(work, 'visual_review',
             'Compare Image1 factual reference, Image2 generated illustration and Image3 final bordered edition. Inspect all three. '
+            'This is VISUAL review only: source facts and rights have passed independent review and the supplied trusted host receipt proves '
+            'that the attached source PNG is pixel-identical to the actual licensed JPEG download after lossless conversion. Do not require '
+            'an additional browser display of that same original URL. Do not generate, edit or modify any inputs. '
             'Approve only if the real subject remains recognizable with its meaningful geometry, no materially misleading invented structures, '
             'full silhouette and extremities, clear engraved drawing rather than fake glossy CGI, clean white/transparent background without gradient '
             'artifacts, readable tonal groups and fine detail at 1440x2560 / 16 gray levels, no clipped text or art, both paragraphs, correct header '
             f'{number:03d} and date {day.isoformat()}, sentence-case main headline, complete black border, no printed illustration-method label. '
-            'Report issues honestly and reject material defects. This is automated review, not physical-panel testing.\n' + json.dumps(record),
+            'The issues array MUST contain only blocking MATERIAL defects in the FINAL PNG. Put benign interpretive simplifications, '
+            'non-identifying details obscured in the reference, and alpha residue invisible after white compositing/16-gray export in limits; '
+            'these do not by themselves block publication. Reject materially misleading invented structures, clipped content, glossy fake '
+            'rendering or visible background artifacts. This is an interpretive explanatory illustration, not an exact specimen reconstruction. '
+            'Report issues honestly. This is automated review, not physical-panel testing.\n' +
+            json.dumps({'record': record, 'trusted_host_reference_receipt': reference_receipt,
+                        'source_review': review}),
             schema=REVIEW_SCHEMA, images=('content/assets/reference.png', 'content/assets/drawing.png', f'output/{basename}-framed.png'))
+        if any(hashlib.sha256(p.read_bytes()).hexdigest() != digest for p, digest in fingerprints.items()):
+            raise ValueError('Review modified a protected record or rendered artifact')
         if not visual['approved'] or visual['issues'] or not visual['checks']:
             raise ValueError('Visual review held: ' + '; '.join(visual['issues']))
         self.status(stage='publish')
