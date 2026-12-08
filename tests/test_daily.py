@@ -9,6 +9,13 @@ from frame import daily, publication
 
 
 class DailyTests(unittest.TestCase):
+    def test_docker_warnings_do_not_hide_successful_publication_receipts(self):
+        receipt = {'edition': 2, 'publication_date': '2026-12-08'}
+        output = 'WARNING: kernel has no swap limit support\n' + json.dumps(receipt) + '\n'
+        self.assertEqual(daily.command_result(output), receipt)
+        with self.assertRaises(ValueError):
+            daily.command_result('WARNING: container failed without a receipt')
+
     def test_reserve_catches_up_without_backfilling_missed_days(self):
         with tempfile.TemporaryDirectory() as root:
             clock = datetime.fromisoformat('2026-12-08T18:00:00+00:00')

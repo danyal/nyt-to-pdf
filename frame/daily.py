@@ -49,6 +49,18 @@ def normalize(text):
     return re.sub(r'\s+', ' ', text).strip().casefold()
 
 
+def command_result(output):
+    """Docker can prepend daemon warnings to a trusted command's JSON output."""
+    for line in reversed(output.splitlines()):
+        try:
+            result = json.loads(line)
+            if isinstance(result, dict):
+                return result
+        except ValueError:
+            pass
+    raise ValueError('Trusted command did not return its JSON receipt')
+
+
 class Text(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -411,10 +423,19 @@ class Worker:
         (content / 'assets').mkdir(parents=True, exist_ok=True)
         reference = download(proposal['reference']['download_url'], IMAGE_HOSTS, limit=25_000_000)
         (content / 'assets/reference.original').write_bytes(reference)
-        self.offline(work, ['-c', 'from PIL import Image, ImageFont; assert ImageFont.core.HAVE_RAQM; '
+        measured = command_result(self.offline(work, ['-c', 'from PIL import Image, ImageFont; import json,hashlib; assert ImageFont.core.HAVE_RAQM; '
                             'im=Image.open("/workspace/content/assets/reference.original"); '
                             'assert im.format in ("PNG","JPEG") and all(64<=v<=8192 for v in im.size); '
-                            'im.convert("RGBA").save("/workspace/content/assets/reference.png")'])
+                            'rgba=im.convert("RGBA"); rgba.save("/workspace/content/assets/reference.png"); '
+                            'check=Image.open("/workspace/content/assets/reference.png").convert("RGBA"); '
+                            'assert check.size==rgba.size and check.tobytes()==rgba.tobytes(); '
+                            'print(json.dumps({"original_format":im.format,"size_px":list(im.size),'
+                            '"rgba_pixels_sha256":hashlib.sha256(rgba.tobytes()).hexdigest(),"pixels_identical":True}))']))
+        reference_receipt = {**measured, 'requested_https_url': proposal['reference']['download_url'],
+                             'download_sha256': hashlib.sha256(reference).hexdigest(),
+                             'attached_png_sha256': hashlib.sha256((content / 'assets/reference.png').read_bytes()).hexdigest(),
+                             'operation': 'Trusted host download followed by lossless RGBA PNG conversion; no content editing'}
+        atomic_json(work / 'reference-receipt.json', reference_receipt)
         for attempt in range(2):
             review = self.codex(work, f'source_review_{attempt}',
                 'Independently verify this proposed edition using the actual source evidence below and the attached reference image. '
@@ -422,9 +443,12 @@ class Worker:
                 'Check EVERY factual assertion in headline, name, subtitle and BOTH paragraphs; exact source-image CC0 scope, depicted-object '
                 'identity, and novelty against history. General sourced mechanisms may explain this TYPE of object: a static photo need not '
                 'demonstrate motion or a past event. Still reject text that falsely claims this particular photographed individual underwent '
-                'an unverified event. Check meaning, qualifiers and sufficiency; a matched quotation or another model agreeing is not proof. '
+                'an unverified event. The trusted host receipt measures the actual HTTPS download and proves the attached PNG has identical '
+                'decoded RGBA pixels to it; use those measurements for transfer/conversion provenance, not an additional browser display of '
+                'the same URL. Assess the visible identity against the catalogue and rights evidence. Check meaning, qualifiers and sufficiency; '
+                'a matched quotation or another model agreeing is not proof. '
                 'Reject unsupported leaps or unverified rights. Approve only if all checks pass; return actionable issues and material limits.\n' +
-                json.dumps({'proposal': proposal, 'evidence': packet, 'history': history}),
+                json.dumps({'proposal': proposal, 'evidence': packet, 'history': history, 'trusted_host_reference_receipt': reference_receipt}),
                 schema=REVIEW_SCHEMA, search=True, images=('content/assets/reference.png',))
             if review['approved'] and not review['issues'] and review['checks']:
                 break
@@ -436,7 +460,8 @@ class Worker:
                 'add sources, change the subject/reference, or invent new claims. Rewrite the headline/subtitle/paragraphs to resolve the '
                 'independent reviewer issues. Use carefully qualified general explanations; do not imply an unverified history for this '
                 'individual specimen. Keep useful two-paragraph copy, 45–75 words, exact supporting quotations and all rights metadata. '
-                'Reject if the issues cannot be resolved.\n' + json.dumps({'proposal': proposal, 'review': review, 'evidence': packet}),
+                'Reject if the issues cannot be resolved.\n' + json.dumps({'proposal': proposal, 'review': review, 'evidence': packet,
+                                                                        'trusted_host_reference_receipt': reference_receipt}),
                 schema=json.loads((self.repo / 'worker/research.schema.json').read_text()), images=('content/assets/reference.png',))
             validate_proposal(proposal, history)
             if (proposal['subject_id'], proposal['reference']['download_url']) != identity:
@@ -509,7 +534,7 @@ class Worker:
             raise ValueError('Missed 04:45 preparation cutoff; retain last good image until after 06:00')
         result = self.offline(work, ['-m', 'frame.publication', '--root', '/published', '--record', '/workspace/content/record.json',
                                     '--manifest', f'/workspace/output/{basename}-manifest.json', '--png', f'/workspace/output/{basename}-framed.png'], publish=True)
-        atomic_json(work / 'published.json', json.loads(result))
+        atomic_json(work / 'published.json', command_result(result))
         self.status(state='ready', stage='completed', last_success_utc=datetime.now(timezone.utc).isoformat(),
                     last_published_date=day.isoformat(), last_published_edition=number, last_error=None)
         return work
